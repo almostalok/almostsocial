@@ -1,0 +1,42 @@
+import express from 'express';
+import { resolve } from 'node:path';
+import { readConfig } from './config.js';
+import { Db } from './db.js';
+import { apiError, hostGuard, makeApi } from './api.js';
+
+const cfg = readConfig();
+const db = new Db(cfg);
+const app = express();
+app.disable('x-powered-by');
+app.use(hostGuard(cfg));
+app.use((_req,res,next) => {
+  res.set('X-Content-Type-Options','nosniff');
+  res.set('Referrer-Policy','no-referrer');
+  res.set('X-Frame-Options','DENY');
+  next();
+});
+app.use('/api',makeApi(cfg,db));
+app.use('/api',apiError);
+const dev = process.argv.includes('--dev');
+let closeDev: (()=>Promise<void>)|undefined;
+if (dev) {
+  const {createServer} = await import('vite');
+  const vite = await createServer({server:{middlewareMode:true,allowedHosts:[new URL(cfg.APP_URL).hostname]},appType:'spa'});
+  app.use(vite.middlewares);
+  closeDev = () => vite.close();
+} else {
+  app.use((_req,res,next) => {
+    res.set('Content-Security-Policy',"default-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    next();
+  });
+  app.use(express.static(resolve('dist'),{index:false}));
+  app.get('/{*page}',(_req,res) => res.sendFile(resolve('dist/index.html'),{headers:{'Cache-Control':'no-cache'}}));
+}
+const server = app.listen(cfg.PORT,cfg.BIND_HOST,() => console.log(cfg.APP_NAME + ' web listening on ' + cfg.BIND_HOST + ':' + cfg.PORT));
+server.requestTimeout = 30_000;
+const stop = () => {
+  void closeDev?.();
+  server.close(() => db.close());
+};
+process.once('SIGTERM',stop);
+process.once('SIGINT',stop);

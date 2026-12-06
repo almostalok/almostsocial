@@ -1,0 +1,68 @@
+# AlmostSocial
+
+AlmostSocial is a single-user editorial workspace you run on your own machine. Gather source notes, RSS excerpts, and optional web search results, choose a topic, compare hooks, then draft, review, and prepare an export for LinkedIn, X, Instagram, or YouTube. SQLite and a local asset directory hold the workspace.
+
+![AlmostSocial overview showing drafts, upcoming posts and run activity in demo mode](docs/screenshots/overview.png)
+
+## Quick start
+
+Use Node.js 24 and npm for local installs, or Docker with Compose v2.24 or later.
+
+```sh
+cp .env.example .env
+```
+
+For a no-key walkthrough, set `TEXT_PROVIDER=demo` in `.env`. The UI labels deterministic writing fixtures. For live writing, keep `TEXT_PROVIDER=openai-compatible`, set `TEXT_MODEL` to a Chat Completions model with JSON output support, and set `TEXT_API_KEY` for a hosted service. Read [provider setup](docs/providers.md) for local models, Brave Search, and optional OpenAI images.
+
+### Docker
+
+```sh
+docker compose up --build -d
+docker compose ps
+```
+
+Open [http://localhost:3000](http://localhost:3000). Compose binds the web endpoint to `127.0.0.1` and shares a local volume between web and worker. Run `docker compose stop` to stop both. The volume persists across container replacement.
+
+### Local install
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+In a second terminal in the same checkout run `npm run worker`, then open [http://localhost:3000](http://localhost:3000). For development, run `npm run dev` and `npm run worker:dev`. Restart both after changing environment settings.
+
+### First draft
+
+1. Enter a brand name, audience, tone and timezone. Optionally add an owned writing sample. Test the text connection explicitly if desired.
+2. Open **New content** or **Discover**. Enter a topic, choose formats, and add an evidence note or select saved feeds. Turn on optional providers only when you want those requests.
+3. Open evidence records and compare candidates. Select an angle, then follow the timeline until your draft is saved.
+4. In Content Studio, compare hooks, edit and save a new revision. Request an advisory review if desired. Approve the saved revision, then download or copy the text.
+5. In Visual Studio, choose a concept and export the prompt, upload an image you own, or request a generated image when configured.
+6. Save a planned date for the Calendar. After you publish the content yourself, use **Mark as posted** to log the publication.
+
+## Verification and scope
+
+| Feature | Verification |
+| --- | --- |
+| Brand setup, samples, RSS, manual evidence and topic selection | Automated workflows and a live RSS feed check. |
+| LinkedIn, X single/thread, Instagram caption/carousel/reel and YouTube | Structured formats and validation. The browser test exercises LinkedIn, X thread, Instagram carousel and YouTube. |
+| Approval, revisions, publication log, calendar, exports and deletion | Automated tests and a production browser walkthrough. |
+| Visual concept export and owned images | Tested prompt export, image validation and upload, and ZIP export. |
+| Local model text via llama.cpp | A live LinkedIn run used Qwen2.5-0.5B-Instruct and real RSS. See the build status for the verification profile. |
+| Hosted text, Brave Search and OpenAI GPT Image | Adapter checks use fixtures. Live credentialed checks are separate. |
+| Publishing automation, remote account management and analytics | Future scope. |
+
+See [BUILD_STATUS.md](BUILD_STATUS.md) for exact commands and provider results. X uses the official weighted text library, including URL weighting. LinkedIn and Instagram use workspace character warnings. Carousel, reel and YouTube packages are text for production. Verify claims against original evidence and check the platform’s publication requirements.
+
+## Operations
+
+- [Provider configuration and request accounting](docs/providers.md)
+- [Architecture, API and local storage](docs/architecture.md)
+- [Security and data handling](SECURITY.md)
+- [Release notes and Day 07 walkthrough](docs/release.md)
+- [Contributing and test commands](CONTRIBUTING.md)
+- [MIT license proposal](LICENSE-PROPOSAL.md)
+
+Public distribution and the final license require the owner’s approval.

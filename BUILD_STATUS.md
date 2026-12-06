@@ -1,0 +1,44 @@
+# AlmostSocial v0.1 build status
+
+The workspace initially contained no repository, application, or AGENTS.md. The handoff was read in full. This directory is a new Git repository. Express, Vite, React, strict TypeScript, npm, and Node’s SQLite library implement the recommended two-process architecture. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts.
+
+## Implemented
+
+| P0 scope | Result |
+| --- | --- |
+| Onboarding and brand voice | Persisted profile, timezone, language, brand facts, writing sample management, editable confirmed style, separate generated suggestions, and explicit feedback. |
+| Evidence and topic selection | Public RSS/Atom with pinned DNS, manual notes and link-only records, optional Brave snippets, deduplication, freshness and editorial limits, source selection and deterministic scoring. |
+| LinkedIn drafting | Candidate gating, content brief, three hooks, writing, source-ID validation, advisory review, editable revisions, exact-revision approval, text export, and manual publication log. |
+| Multi-platform | X single/thread, Instagram caption/carousel/reel, and YouTube video text packages with format and length checks. |
+| Visuals | Multiple generated concepts per platform, prompt copy/export, normalized owned image upload and attachment, and an optional OpenAI GPT Image job. |
+| Planning and history | Draft filtering, revision comparison/restoration, planned-date agenda with timezone, durable job timeline and usage, lease recovery, retry, and cancellation. |
+| Local operation | SQLite migrations and WebP files, ZIP export, deletion, loopback Compose, local scripts, tests, CI, and launch docs. |
+
+## Verification record
+
+- A clean source archive installed with `npm ci` and built with `npm run build` using Node 24.22.3 and npm 11.19.1.
+- `npm run lint`, `npm run typecheck` and `npm test` passed. The 14 unit and API tests cover feed handling, SSRF rejection, evidence integrity, the provider contract, timeout/rate limit handling, SQLite recovery, exact-revision approval, deletion, UTC planning and the additional platform formats.
+- `CHROMIUM_PATH=/usr/bin/chromium RECORD_DEMO=1 CAPTURE_DIR=docs/screenshots DEMO_TEXT_PATH=docs/demo-linkedin.txt npm run test:e2e` passed both production browser scenarios. The desktop walkthrough used the demo adapter and tested setup, discovery, review, editing, approval, export, calendar, owned-image upload/download, and publication logging. The narrow viewport checked navigation and overflow.
+- `npm audit --omit=dev --audit-level=moderate` reported zero vulnerabilities at check time. npm reports a legacy `core-js` warning through `twitter-text` and install-script notices for `core-js` and `esbuild`. Clean install, build, and tests succeeded.
+- `docker compose config --quiet` passed. A Compose image built with the Cloud CA mounted only as a BuildKit secret. Demo smoke runs saved, edited, approved and exported LinkedIn drafts using the default loopback mapping and an alternate loopback verification port. `docker compose down` followed by `up --no-build -d --wait` retained the approved draft and profile in the original named volume.
+- The application fetched a real public feed at `https://blog.cloudflare.com/rss/` through a trusted CONNECT proxy. A demo-text run stored 12 dated RSS records and one supplied note, selected a topic, and exported an approved LinkedIn draft. Direct outbound sockets in this Cloud environment are restricted, so the temporary environment uses `RSS_PROXY_URL`.
+- The [22-second demo recording](docs/day-07-demo.mp4), [screenshots](docs/screenshots), and [sample text export](docs/demo-linkedin.txt) came from a real browser run of the built app using the labeled deterministic text adapter.
+
+## Provider verification
+
+- **Live LinkedIn verified.** llama.cpp b13032 with Qwen2.5-0.5B-Instruct Q4_K_M completed the workflow with three dated RSS records and one supplied note. It generated ranked topics, a brief, hooks, the draft, an advisory review, and visual concepts. The verification edited, approved, and exported the saved draft. After fixing two writer contract incompatibilities, the isolated verification resumed from the original persisted brief. Seven text requests were recorded on the run, including the two early invalid-output responses. The provider configuration used `TEXT_JSON_MODE=json_schema`, `TEXT_TIMEOUT_MS=240000`, and `MAX_SOURCE_ITEMS=4`. The basic connection check also passed with Qwen2.5-1.5B-Instruct.
+- Hosted OpenAI-compatible text, Ollama, Brave Search, and OpenAI GPT Image have adapter or documentation checks as applicable. No live account credentials were available. No paid tests were submitted. The text-only visual workflow, safe image ingest, and partial result on a failed image stage were exercised independently.
+
+## Fixes and environment limits
+
+- The local writer produced display labels in the hashtag field and tried to include structured blocks in a LinkedIn post. The adapter now normalizes generated hashtags and includes format-specific constraints in the provider schema. Contract tests cover both. The larger CPU-only model timed out at ranking on 13 evidence records.
+- The first browser pass found a stale review panel after a save-and-review operation. The Studio refreshes after enqueueing, and the production E2E passed after the fix.
+- The managed Docker daemon needed its proxy CA supplied as a build secret. A restart with overlapping container layers exceeded the test machine’s disk capacity. Removing only verification build cache and recreating the containers sequentially allowed the persistence test to finish. The shipped image uses one runtime copy layer.
+- JSON conformance varies by text model. Reading an excerpt or a generated advisory review cannot establish every claim. The score estimates research opportunity and uses a publisher-host heuristic. It does not measure engagement.
+- Visual Studio uses text prompts and verified still-image assets. Reference images, video rendering, scheduled generation, analytics, social posting integrations, and a multi-user account system are outside v0.1.
+
+## Owner actions before launch
+
+1. Review the candidate and approve the [MIT license and copyright proposal](LICENSE-PROPOSAL.md). The package currently remains UNLICENSED.
+2. Verify the provider account and model you intend to demo. Use explicit authorization before any paid provider check.
+3. Configure a private security reporting channel, then choose the repository and release tag. Nothing has been pushed or published.

@@ -1,0 +1,36 @@
+x-app: &app
+  build: .
+  image: almostsocial:0.1.0
+  init: true
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    BIND_HOST: 0.0.0.0
+    PORT: 3000
+    DATA_DIR: /app/data
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - workspace:/app/data
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+  worker:
+    <<: *app
+    command: ["node","dist-server/server/worker.js"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  workspace:
