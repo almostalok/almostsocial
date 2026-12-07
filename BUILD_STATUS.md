@@ -29,6 +29,13 @@ The workspace initially contained no repository, application, or AGENTS.md. The 
 - **Live LinkedIn verified.** llama.cpp b13032 with Qwen2.5-0.5B-Instruct Q4_K_M completed the workflow with three dated RSS records and one supplied note. It generated ranked topics, a brief, hooks, the draft, an advisory review, and visual concepts. The verification edited, approved, and exported the saved draft. After fixing two writer contract incompatibilities, the isolated verification resumed from the original persisted brief. Seven text requests were recorded on the run, including the two early invalid-output responses. The provider configuration used `TEXT_JSON_MODE=json_schema`, `TEXT_TIMEOUT_MS=240000`, and `MAX_SOURCE_ITEMS=4`. The basic connection check also passed with Qwen2.5-1.5B-Instruct.
 - Hosted OpenAI-compatible text, Ollama, Brave Search, and OpenAI GPT Image have adapter or documentation checks as applicable. No live account credentials were available. No paid tests were submitted. The text-only visual workflow, safe image ingest, and partial result on a failed image stage were exercised independently.
 
+## Portable app
+
+- Built standalone ZIPs for Windows, macOS, and glibc-based Linux on x64 and ARM64. Each includes a verified Node.js 24.22.3 binary, platform-matched Sharp libraries, the built app, and a launcher. Running the ZIP requires no separate Docker or Node.js installation.
+- The launcher starts both web and worker, binds to `127.0.0.1`, and creates an example workspace on the first demo launch. The workspace uses deterministic local generation. Its four platform drafts include source evidence, reviews, visual concepts, an attached sample image, and an approved LinkedIn revision with a planned date.
+- `CHROMIUM_PATH=/usr/bin/chromium node tests/portable-smoke.mjs /workspace/AlmostSocial-Portable/AlmostSocial-0.1.0-linux-x64.zip` passed against the packaged ZIP with an empty PATH for the launcher. It verified all four drafts, the sample image and reviewed revision, a new generation and export, and persistence after restart. Page loading stayed on the local origin.
+- Archive integrity, checksums, launch files, and native binary architectures were checked across all six ZIPs. Linux x64 was exercised end to end. Native Windows, macOS, and Linux ARM64 launch tests remain unverified.
+
 ## Fixes and environment limits
 
 - The local writer produced display labels in the hashtag field and tried to include structured blocks in a LinkedIn post. The adapter now normalizes generated hashtags and includes format-specific constraints in the provider schema. Contract tests cover both. The larger CPU-only model timed out at ranking on 13 evidence records.

@@ -1,0 +1,33 @@
+AlmostSocial runs locally
+========================
+
+Extract the entire ZIP to a writable folder.
+
+On Windows, double-click Start-AlmostSocial.cmd.
+On macOS, open Start-AlmostSocial.command or run
+./Start-AlmostSocial.command in Terminal from the extracted folder.
+On Linux, run ./Start-AlmostSocial.sh from the extracted folder.
+
+Your browser opens the workspace on this computer. If it does not open,
+visit http://127.0.0.1:3000 in your usual browser or use the address
+printed by the launcher. Keep the launcher window open while you use
+the app. Press Ctrl+C there to stop.
+
+No Docker, Node.js, npm, ChatGPT account or API key is required.
+The included demo runs offline and opens with example drafts for
+LinkedIn, X, Instagram, and YouTube, a scheduled post, one attached
+image, evidence, revision history, and visual concepts. You can edit,
+approve, export, and create drafts with the built-in demo provider.
+The demo examples are fixtures. Linked public sources need internet
+access. Live generation, search and image generation are optional.
+
+Your work is in the data folder next to the launcher. Stop the app
+before moving or copying that folder. Keep a backup when upgrading.
+
+If port 3000 is in use, copy .env.example to .env, set PORT=3001 and
+restart. The app always listens on this computer's loopback address.
+
+For a fresh workspace, set SEED_DEMO=0 in .env before first launch.
+For live generation, use the provider settings in .env.example and
+see docs/providers.md. The launcher uses demo mode until a different
+text provider is configured.

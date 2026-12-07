@@ -2,6 +2,8 @@
 
 First-run brand setup, source-backed topic discovery, editable and approved revisions for four platforms, visual briefs and image attachments, a planned-post calendar, persistent jobs, workspace export and deletion, and a loopback Docker deployment are included.
 
+The portable packages bundle the application and runtime for x64 and ARM64 on Windows, macOS, and glibc-based Linux. The launcher serves the app on loopback. Its first-run demo stores four example drafts, an evidence source, a sample image, and an upcoming calendar entry on the operator's computer.
+
 ## Day 07 walkthrough
 
 1. Set up a brand with a public or owned writing sample.

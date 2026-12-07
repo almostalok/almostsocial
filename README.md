@@ -6,7 +6,15 @@ AlmostSocial is a single-user editorial workspace you run on your own machine. G
 
 ## Quick start
 
-Use Node.js 24 and npm for local installs, or Docker with Compose v2.24 or later.
+### Portable app
+
+Use the portable ZIP for your operating system and processor. Extract it to a writable folder and run the included **Start-AlmostSocial** launcher. It starts the web app and worker together on your computer and opens your browser. The ZIP includes the runtime, database engine, and application dependencies.
+
+The first launch opens an offline demo workspace with examples for all four platforms. Your changes stay in the `data` folder next to the launcher. Stop the app with Ctrl+C in its launcher window. Follow `START-HERE.txt` in the ZIP to start with a blank workspace or configure optional live providers.
+
+### From source
+
+Use Node.js 24 and npm, or Docker with Compose v2.24 or later.
 
 ```sh
 cp .env.example .env
