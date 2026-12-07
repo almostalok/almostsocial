@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, Compass, FileText, Plus, RadioTower, X } from 'lucide-react';
-import { formatNames, formats, platformNames, platforms, steps, stepLabels, terminalRuns, type Platform, type RunInput, type Target } from '../shared/contracts.js';
+import { formatNames, formats, platformNames, platforms, steps, stepLabels, terminalRuns } from '../shared/catalog.js';
+import type { Platform, RunInput, Target } from '../shared/contracts.js';
 import type { RunDetail, RunView } from '../server/store.js';
 import { api, dateText, type Collection, useAction, useResource } from './client.js';
 import { Empty, ErrorNote, EvidenceCards, Field, Header, JobLine, Link, Loading, Notice, Panel, PlatformMark, Status, useWorkspace } from './ui.js';
@@ -107,7 +108,7 @@ export function RunPage({id}:{id:string}) {
     const result = resource.data;
     if (!result || !['completed','partial_complete'].includes(result.state) || !result.drafts[0]) return;
     if (new URLSearchParams(window.location.search).get('open') !== 'studio') return;
-    window.history.replaceState({},'','/runs/' + id);
+    window.history.replaceState(window.history.state,'','/runs/' + id);
     navigate('/studio/' + result.drafts[0].id);
   },[resource.data,id,navigate]);
   if (!resource.data) return <><Header title="Run details"/><ErrorNote error={resource.error}/>{resource.loading && <Loading/>}</>;

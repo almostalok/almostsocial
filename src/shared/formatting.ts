@@ -28,13 +28,14 @@ export function checks(content:Content,excluded:string[] = []) {
   if (content.platform === 'x') {
     const posts = content.format === 'thread' ? content.blocks.map((block,i) => i === content.blocks.length - 1
       ? [block.text,content.cta,content.hashtags.join(' ')].filter(Boolean).join('\n\n') : block.text) : [body];
-    const counts = posts.map(value => twitterText.parseTweet(value).weightedLength);
-    posts.forEach((value,i) => {
-      if (!twitterText.parseTweet(value).valid) warnings.push((content.format === 'thread' ? 'Post ' + (i+1) : 'X post') + ' is outside X standard weighted text limits or contains unsupported characters.');
+    const parsed = posts.map(value => twitterText.parseTweet(value));
+    parsed.forEach(({valid},i) => {
+      if (!valid) warnings.push((content.format === 'thread' ? 'Post ' + (i+1) : 'X post') + ' is outside X standard weighted text limits or contains unsupported characters.');
     });
-    measure = counts.join(' / ') + ' weighted characters (280 per post)';
+    measure = parsed.map(post => post.weightedLength).join(' / ') + ' weighted characters (280 per post)';
   }
-  for (const phrase of excluded) if (text.toLowerCase().includes(phrase.toLowerCase())) warnings.push('Contains excluded phrase “' + phrase + '”.');
+  const lowercase = text.toLowerCase();
+  for (const phrase of excluded) if (lowercase.includes(phrase.toLowerCase())) warnings.push('Contains excluded phrase “' + phrase + '”.');
   if (/\[(?:insert|add|verify|placeholder|confirm|your)[^\]]*\]/i.test(text)) warnings.push('Resolve bracketed placeholders before posting.');
   const paragraphs = content.body.split(/\n\s*\n/).map(p => p.trim().toLowerCase()).filter(Boolean);
   if (paragraphs.length !== new Set(paragraphs).size) warnings.push('The draft repeats one or more paragraphs.');

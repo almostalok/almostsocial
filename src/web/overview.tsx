@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Compass, FileText, History, Plus, Sparkles } from 'lucide-react';
-import { platformNames, platforms, terminalRuns, type Platform } from '../shared/contracts.js';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Compass, FileText, History, Plus } from 'lucide-react';
+import { platformNames, platforms, terminalRuns } from '../shared/catalog.js';
+import type { Platform } from '../shared/catalog.js';
 import type { DraftRow, RunView } from '../server/store.js';
 import { dateText, localParts, type Collection, useResource } from './client.js';
 import { Empty, ErrorNote, Field, Header, Link, Loading, More, Pager, Panel, PlatformMark, Status, useWorkspace } from './ui.js';
@@ -25,62 +26,91 @@ export function Dashboard() {
   const {boot} = useWorkspace();
   const recent = useResource<Collection<DraftRow>>('/drafts?limit=5');
   const runs = useResource<Collection<RunView>>('/runs?limit=5',activeCollection);
-  const upcoming = useResource<Collection<DraftRow>>('/drafts?planned=true&limit=5&fromToday=true&unposted=true');
+  const upcoming = useResource<Collection<DraftRow>>('/drafts?planned=true&limit=3&fromToday=true&unposted=true');
   const brand = boot.profile.setupComplete ? boot.profile.name : 'your workspace';
-  const dayLabel = new Intl.DateTimeFormat('en',{timeZone:boot.profile.timezone,weekday:'long',month:'long',day:'numeric'}).format(new Date());
+  const zone = boot.profile.timezone;
+  const dayLabel = new Intl.DateTimeFormat('en',{timeZone:zone,weekday:'long',month:'long',day:'numeric'}).format(new Date());
+  const awaiting = runs.data?.items.find(run => run.state === 'awaiting_topic');
+  const draft = recent.data?.items.find(item => item.status === 'review');
+  const recommended = awaiting ? {title:runTitle(awaiting),status:awaiting.state,href:'/runs/' + awaiting.id,action:'Choose an angle'}
+    : draft ? {title:draft.title,status:draft.status,href:'/studio/' + draft.id,action:'Continue editing'} : null;
+  const events = upcoming.data?.items ?? [];
+  const next = events[0];
   return <>
-    <Header title="Workspace overview" kicker={dayLabel} detail={'Research, write, and plan content for ' + brand + '.'}
-      actions={<Link className="button primary" href="/new"><Plus size={19}/> New content</Link>}/>
+    <Header title="Workspace overview" kicker={dayLabel} detail={'Editorial desk for ' + brand + '.'}
+      actions={<Link className="button primary mobile-create" href="/new"><Plus size={19}/> New content</Link>}/>
+    {!boot.config.text.ready && <div className="overview-setup"><span>Connect a text provider to generate drafts.</span><More href="/settings">Set up provider</More></div>}
     <div className="overview-grid">
-      <Panel className="feature-panel">
-        <div className="feature-text"><div className="feature-icon"><Compass size={22}/></div>
-          <h2>Find your next angle</h2><p>Bring your sources into one place, weigh the evidence, and turn a topic into a content brief.</p>
-          <Link className="button secondary feature-button" href="/trends">Explore topics <ArrowRight size={17}/></Link></div>
-        <div className="feature-diagram" aria-hidden="true"><div className="diagram-line"/><span><Compass size={18}/></span><span><FileText size={18}/></span><span><Sparkles size={18}/></span></div>
-      </Panel>
-      <Panel title="Workspace setup" className="setup-panel" action={<Link className="icon-button" aria-label="Open settings" href="/settings"><ArrowUpRight size={18}/></Link>}>
-        <div className="setup-rows">
-          <div><span>Text provider</span><Status value={boot.config.demo ? 'Demo fixtures' : boot.config.text.ready ? 'ready' : 'setup required'}/></div>
-          <div><span>Search provider</span><Status value={boot.config.search.ready ? 'ready' : 'Optional'}/></div>
-          <div><span>Visual workflow</span><Status value={boot.config.image.ready ? 'ready' : 'Text briefs'}/></div>
-        </div>
-        <Link className="text-link" href="/settings">Manage providers <ArrowRight size={15}/></Link>
-      </Panel>
-      <Panel title="Recent drafts" action={<More href="/drafts">All drafts</More>}>
-        <ErrorNote error={recent.error}/>{recent.loading && <Loading/>}{recent.data && (recent.data.items.length ? <DraftList items={recent.data.items}/> :
-          <Empty title="Your first draft starts here" detail="Create content from a topic or your research sources." action={<Link className="text-link" href="/new">Start a draft <ArrowRight size={15}/></Link>}/>)}
-      </Panel>
-      <Panel title="Upcoming posts" action={<More href="/calendar">Calendar</More>}>
-        <ErrorNote error={upcoming.error}/>{upcoming.loading && <Loading/>}{upcoming.data && (upcoming.data.items.length ? <DraftList calendar items={upcoming.data.items}/> :
-          <Empty title="Nothing planned yet" detail="Add a planned date to a draft to see it here."/>)}
-      </Panel>
-      <Panel title="Recent runs" className="wide-panel" action={<More href="/runs">Run history</More>}>
-        <ErrorNote error={runs.error}/>{runs.loading && <Loading/>}{runs.data && (runs.data.items.length ? <RunList items={runs.data.items}/> :
-          <Empty title="No runs yet" detail="Research and generation progress appears here as soon as you start a run."/>)}
-      </Panel>
+      <div className="stack overview-main">
+        <section className="spotlight" aria-label="Next action">
+          <div className="spotlight-context">
+            <span><Compass size={16}/>{recommended ? 'Pick up where you left off' : 'Discover'}</span>
+            {recommended && <Status value={recommended.status}/>}
+          </div>
+          <h2>{recommended?.title ?? 'Find your next angle'}</h2>
+          <p>{awaiting ? 'Your research is ready for a topic decision.' : draft
+            ? platformNames[draft.platform] + ' draft · Review, edit, and export when ready.'
+            : 'Bring source notes together and turn a topic into a content brief.'}</p>
+          <div className="actions">
+            {recommended && <Link className="button primary" href={recommended.href}>{recommended.action}<ArrowRight size={17}/></Link>}
+            <Link className="button secondary" href="/trends">Explore topics <ArrowRight size={16}/></Link>
+          </div>
+        </section>
+        <Panel title="Recent drafts" action={<More href="/drafts">All drafts</More>}>
+          <ErrorNote error={recent.error}/>{recent.loading && <Loading/>}{recent.data && (recent.data.items.length ? <DraftList items={recent.data.items}/> :
+            <Empty title="Your first draft starts here" detail="Create content from a topic or your research sources." action={<More href="/new">Start a draft</More>}/>)}
+        </Panel>
+      </div>
+      <div className="stack overview-side">
+        <Panel title="Upcoming posts" action={<More href="/calendar">Calendar</More>}>
+          <ErrorNote error={upcoming.error}/>{upcoming.loading && <Loading/>}
+          {next && <Link className="next-post" href={'/studio/' + next.id}>
+            <span className="next-date" aria-hidden="true">
+              <span>{new Intl.DateTimeFormat('en',{month:'short',timeZone:zone}).format(new Date(next.planned_at!))}</span>
+              <strong>{new Intl.DateTimeFormat('en',{day:'numeric',timeZone:zone}).format(new Date(next.planned_at!))}</strong>
+            </span>
+            <span className="next-detail"><strong>{next.title}</strong>
+              <small>{platformNames[next.platform]} · {dateText(next.planned_at,zone,true)}</small>
+              <Status value={next.status}/>
+            </span>
+          </Link>}
+          {events.length > 1 && <DraftList calendar items={events.slice(1)}/>}
+          {upcoming.data && !next && <Empty title="Nothing planned yet" detail="Add a planned date to a draft to see it here."/>}
+        </Panel>
+        <Panel title="Recent runs" action={<More href="/runs">Run history</More>}>
+          <ErrorNote error={runs.error}/>{runs.loading && <Loading/>}{runs.data && (runs.data.items.length ? <RunList items={runs.data.items}/> :
+            <Empty title="No runs yet" detail="Research and generation runs appear here."/>)}
+        </Panel>
+      </div>
     </div>
   </>;
 }
 export function DraftLibrary() {
   const [query,setQuery] = useState('');
+  const [settledQuery,setSettledQuery] = useState('');
   const [platform,setPlatform] = useState<Platform|''>('');
   const [state,setState] = useState('');
   const [date,setDate] = useState('');
   const [page,setPage] = useState(0);
-  const params = new URLSearchParams({limit:'20',offset:String(page*20),q:query});
+  useEffect(() => {
+    const pending = setTimeout(() => setSettledQuery(query.trim()),200);
+    return () => clearTimeout(pending);
+  },[query]);
+  const params = new URLSearchParams({limit:'20',offset:String(page*20),q:settledQuery});
   if (platform) params.set('platform',platform);
   if (state) params.set('state',state);
   if (date) params.set('date',date);
   const resource = useResource<Collection<DraftRow>>('/drafts?' + params);
   return <><Header title="Draft library" detail="Find working drafts, approved revisions, and manually posted content."
-    actions={<Link className="button primary" href="/new"><Plus size={18}/> New content</Link>}/>
+    actions={<Link className="button primary mobile-create" href="/new"><Plus size={18}/> New content</Link>}/>
     <Panel>
       <div className="filter-bar">
-        <Field label="Search drafts"><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Title or draft text"/></Field>
+        <Field label="Search drafts"><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Title or draft text" maxLength={120}/></Field>
         <Field label="Platform"><select value={platform} onChange={e=>{setPlatform(e.target.value as Platform|'');setPage(0);}}><option value="">All platforms</option>{platforms.map(value => <option key={value} value={value}>{platformNames[value]}</option>)}</select></Field>
         <Field label="Status"><select value={state} onChange={e=>{setState(e.target.value);setPage(0);}}><option value="">All statuses</option><option value="review">In review</option><option value="approved">Approved</option><option value="posted">Manually posted</option></select></Field>
         <Field label="Created date (UTC)"><input type="date" value={date} onChange={e=>{setDate(e.target.value);setPage(0);}}/></Field>
       </div>
+      {(platform || state || date || query) && <button className="secondary small clear-filters" onClick={()=>{setQuery('');setSettledQuery('');setPlatform('');setState('');setDate('');setPage(0);}}>Clear filters</button>}
       <ErrorNote error={resource.error}/>{resource.loading && <Loading/>}{resource.data && (resource.data.items.length ? <DraftList items={resource.data.items}/> : <Empty title="No matching drafts" detail="Change your filters or create a new draft."/>)}
       <Pager page={page} more={resource.data?.hasMore} onChange={setPage}/>
     </Panel></>;
@@ -88,7 +118,7 @@ export function DraftLibrary() {
 export function RunsPage() {
   const [page,setPage] = useState(0);
   const resource = useResource<Collection<RunView>>('/runs?limit=20&offset=' + page*20,activeCollection);
-  return <><Header title="Run history" detail="Review research, workflow progress, request usage, and saved results." actions={<Link className="button primary" href="/new"><Plus size={18}/> New content</Link>}/>
+  return <><Header title="Run history" detail="Review research, workflow progress, request usage, and saved results." actions={<Link className="button primary mobile-create" href="/new"><Plus size={18}/> New content</Link>}/>
     <Panel title="Generation runs"><ErrorNote error={resource.error}/>{resource.loading && <Loading/>}{resource.data && (resource.data.items.length ? <RunList items={resource.data.items}/> : <Empty title="No runs to show" detail="Your first research or content run will appear here."/>)}
       <Pager page={page} more={resource.data?.hasMore} onChange={setPage}/>
     </Panel></>;

@@ -1,6 +1,6 @@
 {
   "name": "almostsocial",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first editorial workspace for technical creators",
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx src/server/web.ts --dev",

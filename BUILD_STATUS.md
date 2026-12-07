@@ -2,6 +2,14 @@
 
 The workspace initially contained no repository, application, or AGENTS.md. The handoff was read in full. This directory is a new Git repository. Express, Vite, React, strict TypeScript, npm, and Node’s SQLite library implement the recommended two-process architecture. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts.
 
+## v0.1.1 usability and performance
+
+- The overview now leads with an actionable draft or research decision, with upcoming posts and recent work beside it. The editor puts the review first in its supporting column and keeps Save and revision status visible. On narrow screens, Write and Review & plan share one workspace. Keyboard focus stays inside open mobile navigation and returns to its trigger when dismissed.
+- Navigation asks before discarding unsaved text. Restoring an earlier revision and attaching evidence wait until local edits are saved. The editor omits downloads of stale saved content while the current text has edits.
+- Cold overview JavaScript measured 484,063 bytes before and 256,025 bytes after in Chromium. Editor, run, and configuration screens load on demand. Built assets with content hashes use immutable caching. The draft response supplies its variant links directly and avoids a second full run request.
+- Lint, type checking, 14 unit and API tests, two browser scenarios, and the production build passed. The browser suite includes narrow-screen editing, keyboard navigation, the unsaved-edits prompt, clipboard feedback, and exports. Axe reported no violations in the seven desktop and mobile views tested.
+- The portable ZIPs omit browser-only packages already compiled into the assets and retain their notices. The Linux x64 ZIP shrank from 68,916,136 to 59,993,812 bytes. The v0.1.1 portable smoke test passed on Linux x64 with an empty PATH, including generation, image loading, export, and restart persistence. All six ZIPs passed archive verification. The other operating system and architecture combinations still need native launch tests.
+
 ## Implemented
 
 | P0 scope | Result |

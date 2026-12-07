@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+const {version} = JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8')) as {version:string};
 const int = (fallback: number, limit: number, min = 1) => z.coerce.number().int().min(min).max(limit).default(fallback);
 const endpoint = z.url().refine(value => {
   const url = new URL(value);
@@ -39,7 +41,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
 }
 export type Config = ReturnType<typeof readConfig>;
 export const ready = (cfg: Config) => ({
-  appName: cfg.APP_NAME, version: '0.1.0', demo: cfg.TEXT_PROVIDER === 'demo',
+  appName: cfg.APP_NAME, version, demo: cfg.TEXT_PROVIDER === 'demo',
   text: { provider: cfg.TEXT_PROVIDER, ready: cfg.TEXT_PROVIDER === 'demo' || Boolean(cfg.TEXT_MODEL && (cfg.localText || cfg.TEXT_API_KEY)), model: cfg.TEXT_MODEL || undefined, local: cfg.localText },
   search: { provider: cfg.SEARCH_PROVIDER, ready: cfg.SEARCH_PROVIDER === 'brave' && Boolean(cfg.SEARCH_API_KEY) },
   image: { provider: cfg.IMAGE_PROVIDER, ready: cfg.IMAGE_PROVIDER === 'openai' && Boolean(cfg.IMAGE_API_KEY), model: cfg.IMAGE_PROVIDER === 'openai' ? cfg.IMAGE_MODEL : undefined },

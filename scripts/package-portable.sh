@@ -57,7 +57,7 @@ for target in "$@"; do
   stage="$work/$target"
   bundle="$stage/AlmostSocial"
   app="$bundle/app"
-  mkdir -p "$app/scripts" "$app/demo-assets" "$bundle/runtime" "$bundle/docs"
+  mkdir -p "$app/scripts" "$app/demo-assets" "$bundle/runtime" "$bundle/docs" "$bundle/licenses"
   cp -R dist dist-server migrations "$app/"
   cp scripts/start-portable.mjs scripts/seed-portable.mjs "$app/scripts/"
   cp docs/screenshots/discovery.png "$app/demo-assets/"
@@ -81,6 +81,11 @@ for target in "$@"; do
     chmod +x "$bundle/runtime/node"
   fi
   (cd "$app" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --os="$npm_os" --cpu="$arch" "${libc_args[@]}")
+  # These packages are already compiled into the browser assets. Keep their notices.
+  for browser_package in lucide-react react react-dom scheduler; do
+    cp "$app/node_modules/$browser_package/LICENSE" "$bundle/licenses/$browser_package.txt"
+    rm -rf "$app/node_modules/$browser_package"
+  done
   rm -rf "$app/node_modules/.bin"
   native="$app/node_modules/@img/sharp-$npm_os-$arch"
   if ! compgen -G "$native/lib/*.node" >/dev/null; then

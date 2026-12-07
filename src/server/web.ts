@@ -29,6 +29,8 @@ if (dev) {
     res.set('Content-Security-Policy',"default-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     next();
   });
+  // Vite-generated assets use content hashes. HTML still revalidates after upgrades.
+  app.use('/assets',express.static(resolve('dist/assets'),{index:false,maxAge:'1y',immutable:true,fallthrough:false}));
   app.use(express.static(resolve('dist'),{index:false}));
   app.get('/{*page}',(_req,res) => res.sendFile(resolve('dist/index.html'),{headers:{'Cache-Control':'no-cache'}}));
 }

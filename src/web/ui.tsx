@@ -1,12 +1,13 @@
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
 import { ArrowRight, CircleAlert, Clock3, FileText, Globe2, BriefcaseBusiness, LoaderCircle, Play, Camera } from 'lucide-react';
 import type { Bootstrap } from './client.js';
-import { platformNames, stepLabels, terminalJobs, type Platform, type Profile } from '../shared/contracts.js';
+import { platformNames, stepLabels, terminalJobs } from '../shared/catalog.js';
+import type { Platform, Profile } from '../shared/contracts.js';
 import type { Evidence } from '../server/research.js';
 import type { PublicJob } from '../server/store.js';
 import { dateText } from './client.js';
 
-export const Workspace = createContext<{boot:Bootstrap;setProfile:(profile:Profile)=>void;navigate:(path:string)=>void}>({} as never);
+export const Workspace = createContext<{boot:Bootstrap;setProfile:(profile:Profile)=>void;navigate:(path:string)=>void;setUnsaved:(value:boolean)=>void}>({} as never);
 export const useWorkspace = () => useContext(Workspace);
 export function Link({href,children,onClick,...props}:ComponentProps<'a'>) {
   const {navigate} = useWorkspace();
@@ -41,7 +42,7 @@ export const statusLabels:Record<string,string> = {
   queued:'Queued', running:'Running', succeeded:'Complete', retry_wait:'Waiting to retry', failed:'Failed', cancelled:'Cancelled',
   researching:'Researching',ranking:'Ranking topics',awaiting_topic:'Choose a topic',briefing:'Briefing',drafting:'Writing',
   reviewing:'Reviewing',preparing_visual:'Preparing visuals',completed:'Complete',partial_complete:'Partially complete',
-  review:'In review',approved:'Approved',posted:'Manually posted',
+  review:'In review',needs_review:'Needs review',approved:'Approved',posted:'Manually posted',ready:'Ready',current:'Current',
 };
 export function Status({value}:{value:string}) {
   const tone = ['succeeded','completed','approved','posted','fresh','ready'].includes(value) ? 'good' :

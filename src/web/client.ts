@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Profile } from '../shared/contracts.js';
 import type { ready } from '../server/config.js';
 import type { PublicJob } from '../server/store.js';
-import { terminalJobs } from '../shared/contracts.js';
+import { terminalJobs } from '../shared/catalog.js';
 
 export type Bootstrap = {csrf:string;config:ReturnType<typeof ready>;profile:Profile};
 export type Collection<T> = {items:T[];hasMore?:boolean};

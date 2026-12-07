@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Download, Fingerprint, Globe2, KeyRound, Plus, ShieldCheck, Trash2 } from 'lucide-react';
-import { platforms, platformNames, terminalJobs, type Platform, type Profile, type Style } from '../shared/contracts.js';
+import { platforms, platformNames, terminalJobs } from '../shared/catalog.js';
+import type { Platform, Profile, Style } from '../shared/contracts.js';
 import type { Sample } from '../server/db.js';
 import type { PublicJob } from '../server/store.js';
 import { activeJobs, api, dateText, type Collection, useAction, useResource } from './client.js';

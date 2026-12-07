@@ -113,6 +113,7 @@ export function draftDetail(db:Db,draft:DraftRow) {
   const current = revision(db,draft);
   const run = requireRun(db,draft.brand_id,draft.run_id);
   return {...draft,current,revisions:db.all<RevisionRow>('SELECT * FROM revisions WHERE draft_id=? ORDER BY rowid DESC',draft.id).map(revisionView),
+    runState:run.state,variants:db.all<Pick<DraftRow,'id'|'platform'>>('SELECT id,platform FROM drafts WHERE run_id=? ORDER BY rowid',run.id),
     evidence:evidenceFor(db,run.id),concepts:visualsFor(db,run.id)?.[draft.platform] ?? [],jobs:db.all<JobRow>('SELECT * FROM step_jobs WHERE draft_id=? ORDER BY rowid DESC LIMIT 30',draft.id).map(jobView),
     assets:db.all<{id:string;alt_text:string;origin:string;mime:string;width:number;height:number;bytes:number}>(`SELECT a.id,a.alt_text,a.origin,a.mime,a.width,a.height,a.bytes
       FROM assets a JOIN draft_assets da ON da.asset_id=a.id WHERE da.draft_id=? ORDER BY da.sort_order,a.created_at`,draft.id),
