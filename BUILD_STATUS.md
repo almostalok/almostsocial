@@ -1,6 +1,8 @@
 # AlmostSocial v0.1 build status
 
-The workspace initially contained no repository, application, or AGENTS.md. The handoff was read in full. This directory is a new Git repository. Express, Vite, React, strict TypeScript, npm, and Node’s SQLite library implement the recommended two-process architecture. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts.
+The workspace initially contained no repository, application, or AGENTS.md. The handoff was read in full. Express, Vite, React, strict TypeScript, npm, and Node’s SQLite library implement the recommended two-process architecture. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts.
+
+The source and development history are public on the `main` branch of [almostalok/almostsocial](https://github.com/almostalok/almostsocial). The MIT license proposal and a tagged release are pending.
 
 ## v0.1.1 usability and performance
 
@@ -56,4 +58,4 @@ The workspace initially contained no repository, application, or AGENTS.md. The 
 
 1. Review the candidate and approve the [MIT license and copyright proposal](LICENSE-PROPOSAL.md). The package currently remains UNLICENSED.
 2. Verify the provider account and model you intend to demo. Use explicit authorization before any paid provider check.
-3. Configure a private security reporting channel, then choose the repository and release tag. Nothing has been pushed or published.
+3. Configure a private security reporting channel and choose the release tag.

@@ -72,4 +72,4 @@ See [BUILD_STATUS.md](BUILD_STATUS.md) for exact commands and provider results. 
 - [Contributing and test commands](CONTRIBUTING.md)
 - [MIT license proposal](LICENSE-PROPOSAL.md)
 
-Public distribution and the final license require the owner’s approval.
+The source is public on GitHub. The proposed MIT license is pending owner approval.
