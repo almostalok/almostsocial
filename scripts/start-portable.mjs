@@ -8,7 +8,7 @@ const appDir = fileURLToPath(new URL('..', import.meta.url));
 const bundleDir = resolve(appDir, '..');
 const settings = join(bundleDir, '.env');
 const session = new AbortController();
-const children = [];
+let child;
 
 process.once('SIGINT', () => session.abort());
 process.once('SIGTERM', () => session.abort());
@@ -28,24 +28,20 @@ function readSettings() {
   return { url, env };
 }
 
-async function start(name, env) {
-  const child = fork(join(appDir, 'dist-server', 'server', name + '.js'), [], {
+async function start(env) {
+  child = fork(join(appDir, 'dist-server', 'server', 'web.js'), [], {
     cwd: appDir, env, stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
   });
-  children.push(child);
   child.once('error', error => session.abort(error));
   child.once('exit', (status, signal) => {
-    const detail = name === 'web'
-      ? ' Check the error above. If the port is already in use, set PORT in .env and try again.'
-      : ' Check the error above and reopen AlmostSocial.';
-    session.abort(new Error('AlmostSocial ' + name + ' stopped (' + (signal || status) + ').' + detail));
+    session.abort(new Error('AlmostSocial stopped (' + (signal || status) + '). If the port is in use, set PORT in .env and try again.'));
   });
   const startup = AbortSignal.any([session.signal, AbortSignal.timeout(20_000)]);
   try {
     const [message] = await once(child, 'message', { signal: startup });
-    if (message !== 'ready') throw new Error('Unexpected startup response from ' + name + '.');
+    if (message !== 'ready') throw new Error('Unexpected startup response from AlmostSocial.');
   } catch (error) {
-    if (startup.reason?.name === 'TimeoutError') throw new Error('AlmostSocial ' + name + ' did not start within 20 seconds.');
+    if (startup.reason?.name === 'TimeoutError') throw new Error('AlmostSocial did not start within 20 seconds.');
     throw session.signal.reason ?? error;
   }
 }
@@ -75,13 +71,12 @@ try {
   const { url, env } = readSettings();
   const seed = env.TEXT_PROVIDER === 'demo' && env.SEED_DEMO !== '0'
     && !existsSync(join(env.DATA_DIR, 'almostsocial.sqlite'));
-  await start('web', env);
   if (seed) {
     const { seedDemo } = await import('./seed-portable.mjs');
     await seedDemo(env);
   }
   session.signal.throwIfAborted();
-  await start('worker', env);
+  await start(env);
   console.log('\nAlmostSocial is ready at ' + url + '\nKeep this window open. Press Ctrl+C to stop.');
   if (!process.argv.includes('--no-browser')) openBrowser(url);
   if (!session.signal.aborted) await once(session.signal, 'abort');
@@ -93,5 +88,5 @@ try {
   }
 } finally {
   session.abort();
-  await Promise.all(children.map(stop));
+  if (child) await stop(child);
 }

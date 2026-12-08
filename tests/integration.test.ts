@@ -14,7 +14,7 @@ import { unzipSync } from 'fflate';
 
 const input = runSchema.parse({topic:'Technical editorial source trail',researchMode:'manual',sources:[{title:'Source note',note:'Use a source trail.'}],
   targets:[{platform:'linkedin',format:'post'}]});
-const setup = (testContext:TestContext,env:NodeJS.ProcessEnv={}) => {
+const setup = (testContext:TestContext,env:Parameters<typeof readConfig>[0]={}) => {
   const data = mkdtempSync(join(tmpdir(),'almostsocial-test-'));
   const cfg = readConfig({DATA_DIR:data,TEXT_PROVIDER:'demo',...env});
   const db = new Db(cfg);

@@ -95,6 +95,10 @@ test('production LinkedIn workflow with four platform outputs, visual export and
   await expect(page.getByRole('heading',{name:'Editorial calendar'})).toBeVisible();
   await expect(page.getByRole('link',{name:/Open source writing/})).toBeVisible();
   await page.getByRole('link',{name:/Open source writing/}).click();
+  await expect(page.getByLabel('Post text')).toHaveValue(/Edited in the workspace/);
+  await page.goBack();
+  await expect(page.getByRole('heading',{name:'Editorial calendar'})).toBeVisible();
+  await page.goForward();
   await page.getByRole('main').getByRole('link',{name:'Visual studio',exact:true}).click();
   await expect(page.getByRole('button',{name:'The editorial desk'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Generate image'})).toBeDisabled();

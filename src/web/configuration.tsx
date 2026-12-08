@@ -101,7 +101,7 @@ function ProviderItem({type,label,brief}:{type:'text'|'search'|'image';label:str
 function Providers({compact=false}:{compact?:boolean}) {
   const {boot} = useWorkspace();
   return <Panel title="Provider readiness" action={<KeyRound size={18} className="muted"/>}>
-    <p className="muted">Configure providers in the server environment and restart web and worker. Connection tests are opt-in and real provider requests may cost money.</p>
+    <p className="muted">Configure live providers in the server environment and restart the app. Live connection tests may incur charges.</p>
     <ProviderItem type="text" label="Text generation" brief={boot.config.demo ? 'Deterministic demo fixtures' : boot.config.text.model ? boot.config.text.model : 'OpenAI-compatible chat API'}/>
     {!compact && <><ProviderItem type="search" label="Web search" brief="Brave Search · optional"/><ProviderItem type="image" label="Image generation" brief={boot.config.image.model ?? 'OpenAI GPT Image · optional'}/></>}
   </Panel>;

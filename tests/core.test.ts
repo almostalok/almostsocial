@@ -118,7 +118,7 @@ test('text adapter validates OpenAI-shaped output and classifies failures withou
   await assert.rejects(call(),error=>error instanceof Error && !error.message.includes('fixture-secret') && 'code' in error && error.code==='provider_auth');
   mocked = Response.json({choices:[{message:{content:null,refusal:'rejected'}}]});
   await assert.rejects(call(),{code:'provider_refused'});
-  await assert.rejects(providers(readConfig({})).text(ctx(),'connection','Return JSON',{},shape),{code:'text_unconfigured'});
+  await assert.rejects(providers(readConfig({TEXT_PROVIDER:'openai-compatible'})).text(ctx(),'connection','Return JSON',{},shape),{code:'text_unconfigured'});
 });
 test('text request aborts and provider timeouts remain distinct',async t=>{
   const realTimeout = AbortSignal.timeout;

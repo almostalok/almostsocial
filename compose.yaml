@@ -1,23 +1,20 @@
-x-app: &app
-  build: .
-  image: almostsocial:0.1.1
-  init: true
-  env_file:
-    - path: .env
-      required: false
-  environment:
-    BIND_HOST: 0.0.0.0
-    PORT: 3000
-    DATA_DIR: /app/data
-  extra_hosts:
-    - "host.docker.internal:host-gateway"
-  volumes:
-    - workspace:/app/data
-  restart: unless-stopped
-
 services:
   web:
-    <<: *app
+    build: .
+    image: almostsocial:0.1.2
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BIND_HOST: 0.0.0.0
+      PORT: 3000
+      DATA_DIR: /app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - workspace:/app/data
+    restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
@@ -25,12 +22,5 @@ services:
       interval: 5s
       timeout: 3s
       retries: 8
-  worker:
-    <<: *app
-    command: ["node","dist-server/server/worker.js"]
-    depends_on:
-      web:
-        condition: service_healthy
-
 volumes:
   workspace:

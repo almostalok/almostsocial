@@ -1,12 +1,11 @@
 {
   "name": "almostsocial",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Local-first editorial workspace for technical creators",
   "scripts": {
+    "setup": "npm ci && npm run dev",
     "dev": "node --env-file-if-exists=.env --import tsx src/server/web.ts --dev",
-    "worker": "node --env-file-if-exists=.env dist-server/server/worker.js",
-    "worker:dev": "node --env-file-if-exists=.env --import tsx src/server/worker.ts",
-    "build": "vite build && tsc -p tsconfig.server.json",
+    "build": "next build --webpack && tsc -p tsconfig.server.json",
     "start": "node --env-file-if-exists=.env dist-server/server/web.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -25,6 +24,7 @@
     "https-proxy-agent": "9.1.0",
     "ipaddr.js": "2.5.0",
     "lucide-react": "1.88.0",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
@@ -38,12 +38,10 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/twitter-text": "3.1.10",
-    "@vitejs/plugin-react": "6.3.1",
     "eslint": "10.16.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "vite": "8.4.1"
+    "typescript-eslint": "8.74.0"
   },
   "private": true,
   "engines": {

@@ -20,7 +20,7 @@ fi
 if [ "${ALMOSTSOCIAL_PORTABLE_USE_BUILD:-0}" != 1 ]; then
   npm run build
 fi
-test -f dist/index.html
+test -f .next/BUILD_ID
 test -f dist-server/server/web.js
 curl --fail --silent --show-error --location --retry 2 \
   "https://nodejs.org/dist/$node_release/SHASUMS256.txt" -o "$work/SHASUMS256.txt"
@@ -57,8 +57,9 @@ for target in "$@"; do
   stage="$work/$target"
   bundle="$stage/AlmostSocial"
   app="$bundle/app"
-  mkdir -p "$app/scripts" "$app/demo-assets" "$bundle/runtime" "$bundle/docs" "$bundle/licenses"
-  cp -R dist dist-server migrations "$app/"
+  mkdir -p "$app/.next" "$app/scripts" "$app/demo-assets" "$bundle/runtime" "$bundle/docs"
+  tar -C .next --exclude=./cache --exclude=./dev -cf - . | tar -C "$app/.next" -xf -
+  cp -R dist-server migrations public next.config.mjs "$app/"
   cp scripts/start-portable.mjs scripts/seed-portable.mjs "$app/scripts/"
   cp docs/screenshots/discovery.png "$app/demo-assets/"
   cp package.json package-lock.json "$app/"
@@ -81,11 +82,6 @@ for target in "$@"; do
     chmod +x "$bundle/runtime/node"
   fi
   (cd "$app" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --os="$npm_os" --cpu="$arch" "${libc_args[@]}")
-  # These packages are already compiled into the browser assets. Keep their notices.
-  for browser_package in lucide-react react react-dom scheduler; do
-    cp "$app/node_modules/$browser_package/LICENSE" "$bundle/licenses/$browser_package.txt"
-    rm -rf "$app/node_modules/$browser_package"
-  done
   rm -rf "$app/node_modules/.bin"
   native="$app/node_modules/@img/sharp-$npm_os-$arch"
   if ! compgen -G "$native/lib/*.node" >/dev/null; then

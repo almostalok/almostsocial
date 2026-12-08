@@ -1,10 +1,10 @@
+'use client';
+
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, Clapperboard, Compass, FileText, History, LayoutGrid, Menu, Plus, Settings2, X, Fingerprint } from 'lucide-react';
 import { bootstrap, message, type Bootstrap } from './client.js';
 import { ErrorNote, Header, Link, Loading, Workspace } from './ui.js';
 import { Dashboard, CalendarPage, DraftLibrary, RunsPage } from './overview.js';
-import './styles.css';
 
 const loadRuns = () => import('./runs.js');
 const loadStudio = () => import('./studio.js');
@@ -25,7 +25,6 @@ class RouteBoundary extends Component<{children:ReactNode},{failed:boolean}> {
       <button className="secondary" onClick={()=>window.location.reload()}>Reload page</button></div> : this.props.children;
   }
 }
-
 const menu = [
   {href:'/dashboard',label:'Overview',icon:LayoutGrid}, {href:'/trends',label:'Discover',icon:Compass},
   {href:'/drafts',label:'Draft library',icon:FileText},{href:'/visuals',label:'Visual studio',icon:Clapperboard},
@@ -38,13 +37,13 @@ function historyPosition(value:unknown) {
   return value && typeof value === 'object' && 'workspacePosition' in value && typeof value.workspacePosition === 'number'
     ? value.workspacePosition : null;
 }
-function App() {
+export default function App({ initialPath }: { initialPath: string }) {
   const [boot,setBoot] = useState<Bootstrap>();
   const [error,setError] = useState('');
-  const [path,setPath] = useState(locationPath);
+  const [path,setPath] = useState(initialPath);
   const [drawer,setDrawer] = useState(false);
   const unsaved = useRef(false);
-  const history = useRef({url:currentUrl(),position:historyPosition(window.history.state) ?? 0});
+  const history = useRef({url:initialPath,position:0});
   const main = useRef<HTMLElement>(null);
   const sidebar = useRef<HTMLElement>(null);
   const openMenu = useRef<HTMLButtonElement>(null);
@@ -72,8 +71,9 @@ function App() {
   }
   useEffect(() => {
     void bootstrap().then(data => { setBoot(data); document.title = data.config.appName; }).catch(failure => setError(message(failure)));
-    if (historyPosition(window.history.state) === null)
-      window.history.replaceState({workspacePosition:history.current.position},'');
+    const position = historyPosition(window.history.state);
+    history.current = {url:currentUrl(),position:position ?? 0};
+    if (position === null) window.history.replaceState({workspacePosition:0},'');
     const pop = (event:PopStateEvent) => {
       const url = currentUrl();
       if (url === history.current.url) return;
@@ -161,5 +161,3 @@ function App() {
     </div>}
   </Workspace.Provider>;
 }
-
-createRoot(document.getElementById('root')!).render(<App/>);
