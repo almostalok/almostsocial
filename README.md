@@ -6,39 +6,37 @@ AlmostSocial is a local editorial workspace for technical creators. Gather evide
 
 ## Quick start
 
-### Docker demo
+### From Claude Code, Codex, or Antigravity
 
-Run these commands at the root of a fresh checkout with Docker and Compose v2.24 or later.
+Open the checkout in your agent and ask it to run the following in the terminal on the machine where you want to use AlmostSocial.
+
+> Read AGENTS.md, run `npm run setup`, and tell me the local URL once `/api/health` responds.
+
+### From your terminal
 
 ```sh
-cp packaging/portable/settings.env.example .env
-docker compose up --build -d
+npm run setup
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The demo uses a built-in text provider and needs no API key. Compose binds to `127.0.0.1` and shares a local volume between web and worker. Run `docker compose stop` to stop both services. The volume persists across container replacement.
+Use Node.js 24 and npm. Open [http://localhost:3000](http://localhost:3000) and set up your brand. Demo mode is built in and starts without an account, API key, or `.env` file. Next.js and the job queue run together. Stop the app with Ctrl+C and use `npm run dev` next time. For a production build, run `npm run build` followed by `npm start`.
+
+The database and images are saved in `data/`. A checkout with existing data continues using that directory. Set `PORT` in `.env` to choose a different local port.
+
+### Docker demo
+
+With Docker and Compose v2.24 or later, run `docker compose up --build -d --remove-orphans` and open [http://localhost:3000](http://localhost:3000). Compose uses a loopback port and a persistent named volume. `--remove-orphans` stops the retired worker container when upgrading from an earlier checkout. Run `docker compose stop` to stop the app.
 
 ### Portable app
 
-Use the portable ZIP for your operating system and processor. Extract it to a writable folder and run the included **Start-AlmostSocial** launcher. It starts the web app and worker together on your computer and opens your browser. The ZIP includes the runtime, database engine, and application dependencies.
+Use the portable ZIP for your operating system and processor. Extract it to a writable folder and run the included **Start-AlmostSocial** launcher. It starts the app on your computer and opens your browser. The ZIP includes the runtime, database engine, and application dependencies.
 
 The first launch opens an offline demo workspace with examples for all four platforms. Your changes stay in the `data` folder next to the launcher. Stop the app with Ctrl+C in its launcher window. Follow `START-HERE.txt` in the ZIP to start with a blank workspace or configure optional live providers.
 
 The [packaging instructions](CONTRIBUTING.md) explain how to build a ZIP from source.
 
-### Local install from source
-
-```sh
-cp packaging/portable/settings.env.example .env
-npm ci
-npm run build
-npm start
-```
-
-Use Node.js 24 and npm. In a second terminal in the same checkout, run `npm run worker`, then open [http://localhost:3000](http://localhost:3000). For development, run `npm run dev` and `npm run worker:dev`.
-
 ### Live providers
 
-Set `TEXT_PROVIDER=openai-compatible` in `.env` and choose a Chat Completions model with JSON output support. Supply an API key for a hosted service. Restart both processes after changing settings. The UI labels demo fixtures and shows provider readiness. See [provider setup](docs/providers.md) for local models, Brave Search, and optional OpenAI images.
+Copy `.env.example` to `.env`, set `TEXT_PROVIDER=openai-compatible`, and choose a Chat Completions model with JSON output support. Supply an API key for a hosted service. Restart the app after changing settings. The UI labels demo fixtures and shows provider readiness. See [provider setup](docs/providers.md) for local models, Brave Search, and optional OpenAI images.
 
 ### First draft
 

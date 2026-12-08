@@ -4,6 +4,10 @@ First-run brand setup, source-backed topic discovery, editable and approved revi
 
 The portable packages bundle the application and runtime for x64 and ARM64 on Windows, macOS, and glibc-based Linux. The launcher serves the app on loopback. Its first-run demo stores four example drafts, an evidence source, a sample image, and an upcoming calendar entry on the operator's computer.
 
+## v0.1.2
+
+AlmostSocial runs on Next.js. `npm run setup` installs dependencies and starts the app in demo mode. Claude Code, Codex, and Antigravity can run the same command using `AGENTS.md`. The job runner starts with the web app. Existing SQLite databases and asset directories can be reused.
+
 ## v0.1.1
 
 The overview prioritizes work ready for a decision. Content Studio keeps draft actions in view, prompts before leaving unsaved edits, and offers separate writing and review panes on small screens. Route loading reduced the initial overview JavaScript by 47% in the local browser measurement.

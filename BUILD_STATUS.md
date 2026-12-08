@@ -1,8 +1,17 @@
 # AlmostSocial v0.1 build status
 
-The workspace initially contained no repository, application, or AGENTS.md. The handoff was read in full. Express, Vite, React, strict TypeScript, npm, and Node’s SQLite library implement the recommended two-process architecture. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts.
+The handoff was read in full. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts. Next.js, React, strict TypeScript, npm, and Node’s SQLite library now run the local application.
 
-The source and development history are public on the `main` branch of [almostalok/almostsocial](https://github.com/almostalok/almostsocial). The MIT license proposal and a tagged release are pending.
+The v0.1.1 source and development history are public on the `main` branch of [almostalok/almostsocial](https://github.com/almostalok/almostsocial). The v0.1.2 changes are local. The MIT license proposal and a tagged release are pending.
+
+## v0.1.2 Next.js setup
+
+- `npm run setup` installs the lockfile and launches one local Node process. It serves the Next.js App Router workspace, mounts the existing API and runs the SQLite job queue. The app reuses existing databases and assets.
+- `AGENTS.md` documents a shared setup flow for Codex, Claude Code and Antigravity. `CLAUDE.md` imports it. A fresh launch uses the built-in demo provider with no `.env` file or account. Live providers remain optional.
+- Verified the setup command with no `.env` file, `/api/health`, Next.js onboarding, and a completed demo connection job. Lint, strict type checking, 14 unit and API tests, the production build, and both Playwright scenarios passed. The browser suite now covers Back and Forward between Calendar and a saved draft.
+- The new development server opened a copy of an earlier SQLite workspace, returned its saved drafts, and exited cleanly after `SIGTERM`. The production dependency audit reported zero vulnerabilities.
+- The v0.1.2 Linux x64 portable ZIP passed checksum verification and its smoke test with an empty `PATH`. The test loaded all four examples and an image, generated and exported a new draft, and found the saved draft after restart. The other platform archives require fresh builds and native launch testing.
+- The default listener is local. The Docker Compose configuration passed validation. A container build passed dependency installation with the Cloud CA mounted as a build secret and then ran out of space in the Cloud Docker daemon.
 
 ## v0.1.1 usability and performance
 

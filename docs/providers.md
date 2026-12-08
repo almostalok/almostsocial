@@ -1,6 +1,6 @@
 # Provider setup
 
-Set environment variables in `.env` or through your service manager. Web and worker need the same settings. API keys stay on the server. Configure provider accounts and API access separately from any ChatGPT subscription.
+The app starts with demo fixtures. To use a live provider, set environment variables in `.env` or through your service manager and restart the app. API keys stay on the server. Configure provider accounts and API access separately from any ChatGPT subscription.
 
 ## Text generation
 
