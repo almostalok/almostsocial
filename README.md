@@ -1,10 +1,21 @@
 # AlmostSocial
 
-AlmostSocial is a single-user editorial workspace you run on your own machine. Gather source notes, RSS excerpts, and optional web search results, choose a topic, compare hooks, then draft, review, and prepare an export for LinkedIn, X, Instagram, or YouTube. SQLite and a local asset directory hold the workspace.
+AlmostSocial is a local editorial workspace for technical creators. Gather evidence, choose an angle, draft and review content for LinkedIn, X, Instagram, or YouTube, then export it for manual publication. Drafts, assets, and revision history are stored on your machine.
 
 ![AlmostSocial overview showing drafts, upcoming posts and run activity in demo mode](docs/screenshots/overview.png)
 
 ## Quick start
+
+### Docker demo
+
+Run these commands at the root of a fresh checkout with Docker and Compose v2.24 or later.
+
+```sh
+cp packaging/portable/settings.env.example .env
+docker compose up --build -d
+```
+
+Open [http://localhost:3000](http://localhost:3000). The demo uses a built-in text provider and needs no API key. Compose binds to `127.0.0.1` and shares a local volume between web and worker. Run `docker compose stop` to stop both services. The volume persists across container replacement.
 
 ### Portable app
 
@@ -12,34 +23,22 @@ Use the portable ZIP for your operating system and processor. Extract it to a wr
 
 The first launch opens an offline demo workspace with examples for all four platforms. Your changes stay in the `data` folder next to the launcher. Stop the app with Ctrl+C in its launcher window. Follow `START-HERE.txt` in the ZIP to start with a blank workspace or configure optional live providers.
 
-### From source
+The [packaging instructions](CONTRIBUTING.md) explain how to build a ZIP from source.
 
-Use Node.js 24 and npm, or Docker with Compose v2.24 or later.
-
-```sh
-cp .env.example .env
-```
-
-For a no-key walkthrough, set `TEXT_PROVIDER=demo` in `.env`. The UI labels deterministic writing fixtures. For live writing, keep `TEXT_PROVIDER=openai-compatible`, set `TEXT_MODEL` to a Chat Completions model with JSON output support, and set `TEXT_API_KEY` for a hosted service. Read [provider setup](docs/providers.md) for local models, Brave Search, and optional OpenAI images.
-
-### Docker
+### Local install from source
 
 ```sh
-docker compose up --build -d
-docker compose ps
-```
-
-Open [http://localhost:3000](http://localhost:3000). Compose binds the web endpoint to `127.0.0.1` and shares a local volume between web and worker. Run `docker compose stop` to stop both. The volume persists across container replacement.
-
-### Local install
-
-```sh
+cp packaging/portable/settings.env.example .env
 npm ci
 npm run build
 npm start
 ```
 
-In a second terminal in the same checkout run `npm run worker`, then open [http://localhost:3000](http://localhost:3000). For development, run `npm run dev` and `npm run worker:dev`. Restart both after changing environment settings.
+Use Node.js 24 and npm. In a second terminal in the same checkout, run `npm run worker`, then open [http://localhost:3000](http://localhost:3000). For development, run `npm run dev` and `npm run worker:dev`.
+
+### Live providers
+
+Set `TEXT_PROVIDER=openai-compatible` in `.env` and choose a Chat Completions model with JSON output support. Supply an API key for a hosted service. Restart both processes after changing settings. The UI labels demo fixtures and shows provider readiness. See [provider setup](docs/providers.md) for local models, Brave Search, and optional OpenAI images.
 
 ### First draft
 
