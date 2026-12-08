@@ -4,9 +4,12 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -20,7 +23,58 @@ jobs:
       - run: npm run test:e2e
       - run: npm audit --omit=dev --audit-level=moderate
       - run: docker compose config --quiet
-      - run: docker compose up --build -d --wait
-      - run: curl --fail http://127.0.0.1:3000/api/health
-      - if: always()
-        run: docker compose down
+      - run: node tests/compose-smoke.mjs
+
+  package:
+    name: Package ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [linux-x64, linux-arm64, windows-x64, windows-arm64, macos-x64, macos-arm64]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/package-portable.sh '${{ matrix.target }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-${{ matrix.target }}
+          path: portable-output/AlmostSocial-*.zip*
+          if-no-files-found: error
+          compression-level: 0
+
+  portable:
+    name: Smoke test ${{ matrix.target }}
+    needs: package
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, runner: ubuntu-24.04 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: windows-x64, runner: windows-2025 }
+          - { target: windows-arm64, runner: windows-11-arm }
+          - { target: macos-x64, runner: macos-15-intel }
+          - { target: macos-arm64, runner: macos-15 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-${{ matrix.target }}
+          path: portable-output
+      - shell: bash
+        run: node tests/portable-smoke.mjs portable-output/AlmostSocial-*.zip
