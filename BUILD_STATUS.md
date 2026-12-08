@@ -2,7 +2,14 @@
 
 The handoff was read in full. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts. Next.js, React, strict TypeScript, npm, and Node’s SQLite library now run the local application.
 
-The v0.1.1 source and development history are public on the `main` branch of [almostalok/almostsocial](https://github.com/almostalok/almostsocial). The v0.1.2 and v0.1.3 changes are local. The MIT license proposal and a tagged release are pending.
+The project’s development history is tracked on `main`. The MIT license proposal and a tagged release are pending. [GitHub repository](https://github.com/almostalok/almostsocial)
+
+## v0.1.4 production verification
+
+- The portable launcher installs a fully seeded demo directory in one operation. The Linux x64 smoke test removed the sample image to force startup to fail, confirmed the partial data was cleaned up, then launched the same ZIP successfully. It also tested the occupied-port fallback, offline browser loading, drafting, export, restart, and restoration from a copy of the complete data directory.
+- Older builds reject unknown SQLite migrations. Asset data is flushed before the attachment commits, and a failed attachment write rolls back its database record and removes the file. The unit and integration suite covers both guarantees.
+- Lint, type checking, 16 unit and integration tests, the optimized production build, both Chromium browser scenarios, and the Linux x64 portable smoke test passed locally. `npm audit --omit=dev --audit-level=moderate` reported zero vulnerabilities. Docker Compose configuration validation passed locally.
+- GitHub Actions builds and attaches six portable packages and checks each on its target operating system and architecture. The container smoke test verifies that a complete LinkedIn draft, its approval, and its export survive container recreation. [GitHub Actions](https://github.com/almostalok/almostsocial/actions/workflows/checks.yml)
 
 ## v0.1.3 portable launch
 
@@ -58,7 +65,7 @@ The v0.1.1 source and development history are public on the `main` branch of [al
 ## Portable app
 
 - Built standalone ZIPs for Windows, macOS, and glibc-based Linux on x64 and ARM64. Each includes a verified Node.js 24.22.3 binary, platform-matched Sharp libraries, the built app, and a launcher. Running the ZIP requires no separate Docker or Node.js installation.
-- The launcher starts both web and worker, binds to `127.0.0.1`, and creates an example workspace on the first demo launch. The workspace uses deterministic local generation. Its four platform drafts include source evidence, reviews, visual concepts, an attached sample image, and an approved LinkedIn revision with a planned date.
+- The launcher serves the app and runs the job queue in one process bound to `127.0.0.1`. The first demo launch creates examples for four platforms with evidence, reviews, visual concepts, an attached sample image, and an approved LinkedIn revision with a planned date.
 - `CHROMIUM_PATH=/usr/bin/chromium node tests/portable-smoke.mjs /workspace/AlmostSocial-Portable/AlmostSocial-0.1.0-linux-x64.zip` passed against the packaged ZIP with an empty PATH for the launcher. It verified all four drafts, the sample image and reviewed revision, a new generation and export, and persistence after restart. Page loading stayed on the local origin.
 - Archive integrity, checksums, launch files, and native binary architectures were checked across all six ZIPs. Linux x64 was exercised end to end. Native Windows, macOS, and Linux ARM64 launch tests remain unverified.
 

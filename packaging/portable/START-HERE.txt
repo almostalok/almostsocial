@@ -22,6 +22,8 @@ access. Live generation, search and image generation are optional.
 
 Your work is in the data folder next to the launcher. Stop the app
 before moving or copying that folder. Keep a backup when upgrading.
+To restore, close AlmostSocial and copy your backup's data folder
+beside the launcher. An existing data folder is opened as-is.
 
 The launcher uses port 3000 when available and picks a free local port
 otherwise. To use a fixed port, copy .env.example to .env and set PORT.

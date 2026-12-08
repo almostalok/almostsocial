@@ -4,6 +4,10 @@ First-run brand setup, source-backed topic discovery, editable and approved revi
 
 The portable packages bundle the application and runtime for x64 and ARM64 on Windows, macOS, and glibc-based Linux. The launcher serves the app on loopback. Its first-run demo stores four example drafts, an evidence source, a sample image, and an upcoming calendar entry on the operator's computer.
 
+## v0.1.4
+
+First-run demo data is installed only after all sample drafts and assets are ready. An interrupted demo setup can be retried without changing an existing workspace. An older app refuses a database with migrations it cannot read. GitHub Actions packages and tests the portable app on the supported targets, and the Docker check saves and approves a draft before recreating the container and verifying its export.
+
 ## v0.1.3
 
 The portable ZIP is the quick start. Extract it and run the launcher to open the offline demo in a browser. The launcher falls back to a free local port when port 3000 is in use. The ZIP includes the runtime and native image libraries. Build and test tools are left out.

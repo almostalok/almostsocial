@@ -30,7 +30,9 @@ Research stores evidence and ranks topics, then pauses for selection. The brief,
 
 ## Backup and deletion
 
-Stop the app and copy the full data directory or named volume for a restorable backup. Restore to a local volume with the app user’s permissions before restarting. Export gives you a portable ZIP. Run it with the workspace idle to avoid removal of files during the stream.
+Stop the app and copy the full `DATA_DIR` or named volume for a restorable backup. Include the database and `assets/` folder. Keep a copy before upgrading. To restore, stop the app, save the current data directory separately, and copy the backup into its place with the app user's permissions. Start the app, check `/api/health`, and open a saved draft and an attachment. A workspace with unknown migrations needs a compatible app version or a compatible backup.
+
+The workspace export ZIP contains a JSON manifest and media files. Run it with the workspace idle to avoid removing files while the export streams. Use the full data-directory backup for restores.
 
 Deleting a draft or attachment removes asset files after the last reference. Deleting a run also deletes its drafts. Workspace deletion removes brand data, tracked assets, history and drafts. A deleted profile sample may remain in historical run snapshots until those runs are deleted. Old backups and disk-level recovery are governed separately. A process interruption between an asset write and database commit can leave an orphan file. Compare the UUID-named files against the assets table with the app stopped.
 
