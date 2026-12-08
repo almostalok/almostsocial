@@ -2,7 +2,14 @@
 
 The handoff was read in full. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts. Next.js, React, strict TypeScript, npm, and Node’s SQLite library now run the local application.
 
-The v0.1.1 source and development history are public on the `main` branch of [almostalok/almostsocial](https://github.com/almostalok/almostsocial). The v0.1.2 changes are local. The MIT license proposal and a tagged release are pending.
+The v0.1.1 source and development history are public on the `main` branch of [almostalok/almostsocial](https://github.com/almostalok/almostsocial). The v0.1.2 and v0.1.3 changes are local. The MIT license proposal and a tagged release are pending.
+
+## v0.1.3 portable launch
+
+- The portable ZIP is the default quick start. It includes Node.js, SQLite, the Next.js production build, Sharp, agent instructions and a launcher. It starts in demo mode without account or provider configuration. The launcher uses port 3000 when free and chooses another loopback port if needed. An explicit `PORT` setting is honored.
+- The Linux x64 ZIP shrank from 159 MiB to 113 MiB after dropping build and test dependencies. Its smoke test used an empty `PATH`, no provider settings, and an occupied port 3000. It loaded all four sample drafts and an image, generated and exported a LinkedIn draft, and verified persistence after restart on a fixed port. Browser requests stayed on loopback.
+- Built all six Windows, macOS, and glibc-based Linux archives for x64 and ARM64. ZIP integrity, SHA-256 checksums, launcher files, and Node.js and Sharp binary architectures passed verification for every archive. Native Windows, macOS, and Linux ARM64 launches require testing on those platforms.
+- Lint, type checking, 14 unit and API tests, the Next.js production build, and both production browser scenarios passed.
 
 ## v0.1.2 Next.js setup
 

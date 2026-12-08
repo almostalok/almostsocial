@@ -9,9 +9,8 @@ On macOS, open Start-AlmostSocial.command or run
 On Linux, run ./Start-AlmostSocial.sh from the extracted folder.
 
 Your browser opens the workspace on this computer. If it does not open,
-visit http://127.0.0.1:3000 in your usual browser or use the address
-printed by the launcher. Keep the launcher window open while you use
-the app. Press Ctrl+C there to stop.
+paste the address printed by the launcher into your browser. Keep the
+launcher window open while you use the app. Press Ctrl+C there to stop.
 
 No Docker, Node.js, npm, ChatGPT account or API key is required.
 The included demo runs offline and opens with example drafts for
@@ -24,8 +23,8 @@ access. Live generation, search and image generation are optional.
 Your work is in the data folder next to the launcher. Stop the app
 before moving or copying that folder. Keep a backup when upgrading.
 
-If port 3000 is in use, copy .env.example to .env, set PORT=3001 and
-restart. The app always listens on this computer's loopback address.
+The launcher uses port 3000 when available and picks a free local port
+otherwise. To use a fixed port, copy .env.example to .env and set PORT.
 
 For a fresh workspace, set SEED_DEMO=0 in .env before first launch.
 For live generation, use the provider settings in .env.example and

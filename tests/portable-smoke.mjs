@@ -14,13 +14,8 @@ if (!archive || process.platform !== 'linux') {
   process.exit(2);
 }
 
-const probe = createServer();
-probe.listen(0, '127.0.0.1');
-await once(probe, 'listening');
-const port = probe.address().port;
-await new Promise(resolveClose => probe.close(resolveClose));
-const origin = 'http://127.0.0.1:' + port;
 const fixture = await mkdtemp(join(tmpdir(), 'AlmostSocial portable '));
+const occupiedPort = createServer();
 let current;
 let browser;
 
@@ -32,17 +27,19 @@ async function stop() {
   assert.equal(code, 0);
 }
 
-async function launch() {
+async function launch(port) {
   const executable = join(fixture, 'AlmostSocial', 'Start-AlmostSocial.sh');
+  const env = { PATH: '', DATA_DIR: join(fixture, 'workspace data') };
+  if (port) env.PORT = String(port);
   current = spawn(executable, ['--no-browser'], {
-    cwd: fixture, env: { ...process.env, PATH: '', PORT: String(port), TEXT_PROVIDER: 'demo', SEED_DEMO: '1',
-      DATA_DIR: join(fixture, 'workspace data') }, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: fixture, env, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
   for (const stream of [current.stdout, current.stderr])
     stream.on('data', chunk => { output += chunk; });
   for (let attempt = 0; attempt < 100; attempt++) {
-    if (output.includes('AlmostSocial is ready at ' + origin)) return;
+    const address = output.match(/AlmostSocial is ready at (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
+    if (address) return address;
     if (current.exitCode !== null) throw new Error(output);
     await delay(150);
   }
@@ -51,7 +48,11 @@ async function launch() {
 
 try {
   execFileSync('unzip', ['-q', resolve(archive), '-d', fixture]);
-  await launch();
+  occupiedPort.listen(3000, '127.0.0.1');
+  try { await once(occupiedPort, 'listening'); }
+  catch (error) { if (error.code !== 'EADDRINUSE') throw error; }
+  const origin = await launch();
+  assert.notEqual(new URL(origin).port, '3000');
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage({ baseURL: origin });
   const offOrigin = [];
@@ -101,13 +102,14 @@ try {
   await browser.close();
   browser = undefined;
   await stop();
-  await launch();
+  assert.equal(await launch(new URL(origin).port), origin);
   const persisted = await fetch(origin + '/api/drafts').then(response => response.json());
   assert.equal(persisted.items.length, 5);
   assert.ok(persisted.items.some(draft => draft.id === finished.drafts[0].id));
-  console.log('Bundled Linux runtime ran with an empty PATH, loaded all four examples, served an image, generated and exported a draft, and retained it after restart.');
+  console.log('Bundled Linux runtime ran with an empty PATH and no provider settings, found a free port, generated and exported a draft, and retained it after restart.');
 } finally {
   await browser?.close();
   await stop();
+  if (occupiedPort.listening) await new Promise(resolveClose => occupiedPort.close(resolveClose));
   await rm(fixture, { recursive: true, force: true });
 }

@@ -2,23 +2,25 @@
 
 AlmostSocial is a local editorial workspace for technical creators. Gather evidence, choose an angle, draft and review content for LinkedIn, X, Instagram, or YouTube, then export it for manual publication. Drafts, assets, and revision history are stored on your machine.
 
-![AlmostSocial overview showing drafts, upcoming posts and run activity in demo mode](docs/screenshots/overview.png)
-
 ## Quick start
 
-### From Claude Code, Codex, or Antigravity
+### Portable app
 
-Open the checkout in your agent and ask it to run the following in the terminal on the machine where you want to use AlmostSocial.
+Extract the full ZIP for your operating system and processor to a writable folder. Run **Start-AlmostSocial.cmd** on Windows, **Start-AlmostSocial.command** on macOS, or **./Start-AlmostSocial.sh** on Linux. AlmostSocial opens in your default browser. If you prefer to open it yourself, use the local address shown in the launcher window.
+
+The ZIP includes Node.js, SQLite, and the application libraries. The demo works offline without Docker, npm, separately installed runtimes, accounts, or API keys. It opens with four sample drafts and saves your work in `data/` next to the launcher. Stop the app with Ctrl+C. See `START-HERE.txt` in the ZIP for blank workspaces and optional live generation. [Build a portable ZIP](CONTRIBUTING.md)
+
+### Develop from source
+
+Use Node.js 24 and npm. Claude Code, Codex, or Antigravity can also open the checkout and follow [AGENTS.md](AGENTS.md) to install dependencies and start the app.
 
 > Read AGENTS.md, run `npm run setup`, and tell me the local URL once `/api/health` responds.
-
-### From your terminal
 
 ```sh
 npm run setup
 ```
 
-Use Node.js 24 and npm. Open [http://localhost:3000](http://localhost:3000) and set up your brand. Demo mode is built in and starts without an account, API key, or `.env` file. Next.js and the job queue run together. Stop the app with Ctrl+C and use `npm run dev` next time. For a production build, run `npm run build` followed by `npm start`.
+Open [http://localhost:3000](http://localhost:3000) and set up your brand. Demo mode is built in and starts without an `.env` file. Stop the app with Ctrl+C and use `npm run dev` next time. For a production build, run `npm run build` followed by `npm start`.
 
 The database and images are saved in `data/`. A checkout with existing data continues using that directory. Set `PORT` in `.env` to choose a different local port.
 
@@ -26,19 +28,13 @@ The database and images are saved in `data/`. A checkout with existing data cont
 
 With Docker and Compose v2.24 or later, run `docker compose up --build -d --remove-orphans` and open [http://localhost:3000](http://localhost:3000). Compose uses a loopback port and a persistent named volume. `--remove-orphans` stops the retired worker container when upgrading from an earlier checkout. Run `docker compose stop` to stop the app.
 
-### Portable app
-
-Use the portable ZIP for your operating system and processor. Extract it to a writable folder and run the included **Start-AlmostSocial** launcher. It starts the app on your computer and opens your browser. The ZIP includes the runtime, database engine, and application dependencies.
-
-The first launch opens an offline demo workspace with examples for all four platforms. Your changes stay in the `data` folder next to the launcher. Stop the app with Ctrl+C in its launcher window. Follow `START-HERE.txt` in the ZIP to start with a blank workspace or configure optional live providers.
-
-The [packaging instructions](CONTRIBUTING.md) explain how to build a ZIP from source.
-
 ### Live providers
 
 Copy `.env.example` to `.env`, set `TEXT_PROVIDER=openai-compatible`, and choose a Chat Completions model with JSON output support. Supply an API key for a hosted service. Restart the app after changing settings. The UI labels demo fixtures and shows provider readiness. See [provider setup](docs/providers.md) for local models, Brave Search, and optional OpenAI images.
 
 ### First draft
+
+![AlmostSocial overview showing drafts, upcoming posts and run activity in demo mode](docs/screenshots/overview.png)
 
 1. Enter a brand name, audience, tone and timezone. Optionally add an owned writing sample. Test the text connection explicitly if desired.
 2. Open **New content** or **Discover**. Enter a topic, choose formats, and add an evidence note or select saved feeds. Turn on optional providers only when you want those requests.

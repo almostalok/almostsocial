@@ -1,6 +1,7 @@
 import { fork, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,11 +14,28 @@ let child;
 process.once('SIGINT', () => session.abort());
 process.once('SIGTERM', () => session.abort());
 
-function readSettings() {
+async function availablePort(preferred) {
+  const probe = createServer();
+  probe.listen(preferred, '127.0.0.1');
+  await once(probe, 'listening');
+  const { port } = probe.address();
+  await new Promise(resolveClose => probe.close(resolveClose));
+  return port;
+}
+
+async function defaultPort() {
+  try { return await availablePort(3000); }
+  catch (error) {
+    if (error.code !== 'EADDRINUSE') throw error;
+    return availablePort(0);
+  }
+}
+
+async function readSettings() {
   if (existsSync(settings)) process.loadEnvFile(settings);
-  const rawPort = process.env.PORT || '3000';
-  const port = Number(rawPort);
-  if (!/^\d+$/.test(rawPort) || !Number.isInteger(port) || port < 1024 || port > 65535)
+  const rawPort = process.env.PORT;
+  const port = rawPort ? Number(rawPort) : await defaultPort();
+  if (rawPort && (!/^\d+$/.test(rawPort) || !Number.isInteger(port) || port < 1024 || port > 65535))
     throw new Error('Set PORT in .env to an integer from 1024 to 65535.');
   const url = 'http://127.0.0.1:' + port;
   const env = {
@@ -68,7 +86,7 @@ function openBrowser(url) {
 }
 
 try {
-  const { url, env } = readSettings();
+  const { url, env } = await readSettings();
   const seed = env.TEXT_PROVIDER === 'demo' && env.SEED_DEMO !== '0'
     && !existsSync(join(env.DATA_DIR, 'almostsocial.sqlite'));
   if (seed) {

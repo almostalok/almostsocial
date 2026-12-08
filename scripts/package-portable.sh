@@ -57,13 +57,13 @@ for target in "$@"; do
   stage="$work/$target"
   bundle="$stage/AlmostSocial"
   app="$bundle/app"
-  mkdir -p "$app/.next" "$app/scripts" "$app/demo-assets" "$bundle/runtime" "$bundle/docs"
+  mkdir -p "$app/.next" "$app/scripts" "$app/demo-assets" "$bundle/runtime" "$bundle/docs" "$bundle/licenses"
   tar -C .next --exclude=./cache --exclude=./dev -cf - . | tar -C "$app/.next" -xf -
   cp -R dist-server migrations public next.config.mjs "$app/"
   cp scripts/start-portable.mjs scripts/seed-portable.mjs "$app/scripts/"
   cp docs/screenshots/discovery.png "$app/demo-assets/"
   cp package.json package-lock.json "$app/"
-  cp LICENSE-PROPOSAL.md SECURITY.md "$bundle/"
+  cp AGENTS.md CLAUDE.md LICENSE-PROPOSAL.md SECURITY.md "$bundle/"
   cp docs/providers.md docs/architecture.md "$bundle/docs/"
   cp packaging/portable/START-HERE.txt "$bundle/"
   if [ "$npm_os" = win32 ]; then
@@ -82,7 +82,11 @@ for target in "$@"; do
     chmod +x "$bundle/runtime/node"
   fi
   (cd "$app" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --os="$npm_os" --cpu="$arch" "${libc_args[@]}")
-  rm -rf "$app/node_modules/.bin"
+  # The compiled app already contains the icon code and needs no Next compiler or test runner.
+  cp "$app/node_modules/lucide-react/LICENSE" "$bundle/licenses/lucide-react.txt"
+  rm -rf "$app/node_modules/.bin" "$app/node_modules/@next"/swc-* \
+    "$app/node_modules/lucide-react" "$app/node_modules/@playwright/test" \
+    "$app/node_modules/playwright" "$app/node_modules/playwright-core"
   native="$app/node_modules/@img/sharp-$npm_os-$arch"
   if ! compgen -G "$native/lib/*.node" >/dev/null; then
     printf 'Missing the Sharp image runtime for %s\n' "$target" >&2
