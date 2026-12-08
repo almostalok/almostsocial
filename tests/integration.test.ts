@@ -1,6 +1,6 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import express from 'express';
@@ -9,6 +9,7 @@ import { readConfig } from '../src/server/config.js';
 import { brand, Db, json, now, uuid } from '../src/server/db.js';
 import { createRun, draftDetail, jobView, requireJob, requireRun, runDetail, selectTopic, type RunView } from '../src/server/store.js';
 import { claim, execute } from '../src/server/jobs.js';
+import { assetTransaction, saveAsset } from '../src/server/assets.js';
 import { runSchema } from '../src/shared/contracts.js';
 import { unzipSync } from 'fflate';
 
@@ -52,6 +53,29 @@ test('SQLite migrates once, persists brand and samples, and reclaims expired lea
   assert.equal(claimed?.id,lease.id);
   assert.equal(claimed?.attempts,2);
   assert.equal(claimed?.lease_owner,'owner-b');
+});
+test('opening a workspace with a newer migration leaves its saved data intact', t => {
+  const {db,cfg} = setup(t);
+  const current = brand(db);
+  db.run('INSERT INTO schema_migrations VALUES (?,?)','999_future.sql',now());
+  assert.throws(() => new Db(cfg), /migrations that this version of AlmostSocial does not recognize/);
+  assert.equal(brand(db).id,current.id);
+  assert.ok(db.get('SELECT version FROM schema_migrations WHERE version=?','999_future.sql'));
+});
+test('rolling back an asset attachment also removes the written file',async t=>{
+  const {db,cfg} = setup(t);
+  const current = brand(db);
+  const created = createRun(db,cfg,current,'asset-rollback',{...input,autoSelect:true});
+  await flush(db,cfg);
+  const draft = runDetail(db,requireRun(db,current.id,created.id)).drafts[0];
+  assert.ok(draft);
+  assert.throws(() => assetTransaction(db,files => {
+    saveAsset(db,cfg,files,current.id,draft.id,{bytes:Buffer.from('fixture'),width:1,height:1},
+      {origin:'upload',altText:'Test image'});
+    throw new Error('Simulated attachment failure');
+  }),/Simulated attachment failure/);
+  assert.equal(db.get('SELECT id FROM assets'),undefined);
+  assert.deepEqual(readdirSync(join(cfg.DATA_DIR,'assets')),[]);
 });
 test('topic selection gates downstream work and image failure leaves a completed text draft',async t=>{
   const {db,cfg} = setup(t);

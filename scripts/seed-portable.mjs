@@ -16,8 +16,7 @@ export async function seedDemo(env) {
   const cfg = readConfig(env);
   const db = new Db(cfg);
   try {
-    // Opening a workspace manually while the launcher starts takes priority.
-    if (db.get('SELECT id FROM brand_profiles LIMIT 1')) return;
+    if (db.get('SELECT id FROM brand_profiles LIMIT 1')) throw new Error('Demo setup requires a fresh workspace.');
     const timezone = Temporal.Now.timeZoneId();
     const profile = profileSchema.parse({
       name: 'Field Notes', bio: 'A sample workspace for exploring the AlmostSocial workflow.',

@@ -1,8 +1,9 @@
 import { fork, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const appDir = fileURLToPath(new URL('..', import.meta.url));
@@ -13,6 +14,10 @@ let child;
 
 process.once('SIGINT', () => session.abort());
 process.once('SIGTERM', () => session.abort());
+if (process.connected) {
+  process.on('message', message => { if (message === 'shutdown') session.abort(); });
+  process.once('disconnect', () => session.abort());
+}
 
 async function availablePort(preferred) {
   const probe = createServer();
@@ -44,6 +49,25 @@ async function readSettings() {
     TEXT_PROVIDER: process.env.TEXT_PROVIDER || 'demo',
   };
   return { url, env };
+}
+
+async function seedWorkspace(env) {
+  if (env.TEXT_PROVIDER !== 'demo' || env.SEED_DEMO === '0' || existsSync(env.DATA_DIR)) return;
+  const parent = dirname(env.DATA_DIR);
+  await mkdir(parent, { recursive: true, mode: 0o700 });
+  const staging = await mkdtemp(join(parent, '.almostsocial-demo-'));
+  try {
+    const { seedDemo } = await import('./seed-portable.mjs');
+    await seedDemo({ ...env, DATA_DIR: staging });
+    session.signal.throwIfAborted();
+    try { await rename(staging, env.DATA_DIR); }
+    catch (error) {
+      // Another launch may have opened or seeded the workspace first.
+      if (!['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(error.code) || !existsSync(env.DATA_DIR)) throw error;
+    }
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
 }
 
 async function start(env) {
@@ -87,12 +111,7 @@ function openBrowser(url) {
 
 try {
   const { url, env } = await readSettings();
-  const seed = env.TEXT_PROVIDER === 'demo' && env.SEED_DEMO !== '0'
-    && !existsSync(join(env.DATA_DIR, 'almostsocial.sqlite'));
-  if (seed) {
-    const { seedDemo } = await import('./seed-portable.mjs');
-    await seedDemo(env);
-  }
+  await seedWorkspace(env);
   session.signal.throwIfAborted();
   await start(env);
   console.log('\nAlmostSocial is ready at ' + url + '\nKeep this window open. Press Ctrl+C to stop.');
@@ -107,4 +126,5 @@ try {
 } finally {
   session.abort();
   if (child) await stop(child);
+  if (process.connected) process.disconnect();
 }

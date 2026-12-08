@@ -21,17 +21,29 @@ export class Db {
     mkdirSync(join(cfg.DATA_DIR, 'assets'), { recursive: true, mode: 0o700 });
     const path = join(cfg.DATA_DIR,'almostsocial.sqlite');
     this.db = new DatabaseSync(path);
-    chmodSync(path, 0o600);
-    this.db.exec('PRAGMA busy_timeout=7000; PRAGMA foreign_keys=ON;');
-    this.transaction(() => {
-      this.db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
-      for (const file of readdirSync(new URL('../../migrations', import.meta.url)).sort()) {
-        if (!/^\d+_[a-z_]+\.sql$/.test(file) || this.get('SELECT version FROM schema_migrations WHERE version=?', file)) continue;
-        this.db.exec(readFileSync(new URL('../../migrations/' + file, import.meta.url),'utf8'));
-        this.run('INSERT INTO schema_migrations VALUES (?,?)',file,now());
-      }
-    });
-    this.db.exec('PRAGMA journal_mode=WAL;');
+    try {
+      chmodSync(path, 0o600);
+      this.db.exec('PRAGMA busy_timeout=7000; PRAGMA foreign_keys=ON;');
+      const migrations = new URL('../../migrations/', import.meta.url);
+      const files = readdirSync(migrations).filter(file => /^\d+_[a-z_]+\.sql$/.test(file)).sort();
+      this.transaction(() => {
+        this.db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
+        const applied = new Set(this.all<{version:string}>('SELECT version FROM schema_migrations').map(row => row.version));
+        const known = new Set(files);
+        if ([...applied].some(file => !known.has(file))) {
+          throw new Error('This workspace has migrations that this version of AlmostSocial does not recognize. Use the version that last opened it or restore a compatible backup.');
+        }
+        for (const file of files) {
+          if (applied.has(file)) continue;
+          this.db.exec(readFileSync(new URL(file, migrations),'utf8'));
+          this.run('INSERT INTO schema_migrations VALUES (?,?)',file,now());
+        }
+      });
+      this.db.exec('PRAGMA journal_mode=WAL;');
+    } catch (error) {
+      this.db.close();
+      throw error;
+    }
   }
   close() { this.db.close(); }
   get<T = Row>(sql: string, ...args: SQLInputValue[]): T | undefined {

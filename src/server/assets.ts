@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { rmSync, writeFileSync } from 'node:fs';
+import { closeSync, openSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { PublicError, missing, type Config } from './config.js';
@@ -31,8 +31,10 @@ export async function prepareAsset(input:Buffer,max = MAX_UPLOAD):Promise<Pixels
 export function saveAsset(db:Db,cfg:Config,files:string[],brandId:string,draftId:string,image:Pixels,options:{origin:Asset['origin'];altText:string;prompt?:string;metadata?:unknown}) {
   const id = uuid();
   const path = assetPath(cfg,id);
-  writeFileSync(path,image.bytes,{mode:0o600,flag:'wx'});
+  const file = openSync(path,'wx',0o600);
   files.push(path);
+  try { writeFileSync(file,image.bytes,{flush:true}); }
+  finally { closeSync(file); }
   db.run('INSERT INTO assets VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',id,brandId,id,'image/webp',image.width,image.height,image.bytes.length,
     createHash('sha256').update(image.bytes).digest('hex'),options.origin,options.prompt ?? null,options.altText,json(options.metadata ?? {}),now());
   db.run('INSERT INTO draft_assets (draft_id,asset_id,sort_order) VALUES (?,?,COALESCE((SELECT max(sort_order)+1 FROM draft_assets WHERE draft_id=?),0))',draftId,id,draftId);
@@ -42,7 +44,10 @@ export function assetTransaction<T>(db:Db,fn:(files:string[])=>T) {
   const files:string[] = [];
   try { return db.transaction(() => fn(files)); }
   catch (error) {
-    for (const file of files) rmSync(file,{force:true});
+    for (const file of files) {
+      try { rmSync(file,{force:true}); }
+      catch { console.error('Could not remove a rolled-back asset file. Check DATA_DIR permissions.'); }
+    }
     throw error;
   }
 }
