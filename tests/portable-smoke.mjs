@@ -15,6 +15,7 @@ if (!archive) {
 }
 
 const windows = process.platform === 'win32';
+const systemRoot = process.env.SystemRoot || 'C:\\Windows';
 const fixture = await mkdtemp(join(tmpdir(), 'AlmostSocial portable '));
 const bundle = join(fixture, 'AlmostSocial');
 const workspace = join(fixture, 'workspace data');
@@ -25,7 +26,7 @@ let browser;
 function launch({ port, data = workspace } = {}) {
   const env = { PATH: '', DATA_DIR: data };
   if (port) env.PORT = port;
-  if (windows) env.SystemRoot = process.env.SystemRoot;
+  if (windows) env.SystemRoot = systemRoot;
   const runtime = join(bundle, 'runtime', windows ? 'node.exe' : 'node');
   const child = fork(join(bundle, 'app', 'scripts', 'start-portable.mjs'), ['--no-browser'], {
     cwd: fixture, env, execPath: runtime, execArgv: [], stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
@@ -66,7 +67,8 @@ async function get(origin, path, init) {
 }
 
 try {
-  if (windows) execFileSync('tar.exe', ['-xf', resolve(archive), '-C', fixture]);
+  // Git Bash can put GNU tar ahead of the native extractor on Windows.
+  if (windows) execFileSync(join(systemRoot, 'System32', 'tar.exe'), ['-xf', resolve(archive), '-C', fixture]);
   else execFileSync('unzip', ['-q', resolve(archive), '-d', fixture]);
 
   const seedImage = join(bundle, 'app', 'demo-assets', 'discovery.png');

@@ -21,7 +21,9 @@ function compose(...args) {
 }
 
 async function request(path, init) {
-  const response = await fetch(origin + path, { ...init, signal: AbortSignal.timeout(8000) });
+  // Each request opens a new connection, including the first one after container recreation.
+  const response = await fetch(origin + path, { ...init, headers: { ...init?.headers, Connection: 'close' },
+    signal: AbortSignal.timeout(8000) });
   assert.ok(response.ok, `${path} returned HTTP ${response.status}`);
   return response;
 }
