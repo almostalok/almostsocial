@@ -2,6 +2,8 @@
 
 AlmostSocial is a local editorial workspace for technical creators. Gather evidence, choose an angle, draft and review content for LinkedIn, X, Instagram, or YouTube, then export it for manual publication. Drafts, assets, and revision history are stored on your machine.
 
+The landing page is at `/`. Choose **Open workspace** to enter the app or use a sample brief to start a draft. The visual system and component guidance live in [design.md](design.md).
+
 ## Quick start
 
 ### Portable app

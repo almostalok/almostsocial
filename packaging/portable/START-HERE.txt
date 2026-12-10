@@ -9,8 +9,9 @@ On macOS, open Start-AlmostSocial.command or run
 On Linux, run ./Start-AlmostSocial.sh from the extracted folder.
 
 Your browser opens the workspace on this computer. If it does not open,
-paste the address printed by the launcher into your browser. Keep the
-launcher window open while you use the app. Press Ctrl+C there to stop.
+paste the address printed by the launcher into your browser. Choose
+Open workspace to enter the app. Keep the launcher window open while
+you use the app. Press Ctrl+C there to stop.
 
 No Docker, Node.js, npm, ChatGPT account or API key is required.
 The included demo runs offline and opens with example drafts for

@@ -7,3 +7,5 @@ If this folder contains a `Start-AlmostSocial` launcher, use it on the computer 
 ## Source checkout
 
 For development, use Node.js 24 and npm. Run `npm run setup` for the first launch and `npm run dev` subsequently. The default address is `http://localhost:3000`. For production from source, run `npm ci`, `npm run build`, and `npm start`. See [the README](README.md) for configuration and [CONTRIBUTING.md](CONTRIBUTING.md) for verification commands.
+
+Follow [design.md](design.md) when changing the landing page or workspace UI.

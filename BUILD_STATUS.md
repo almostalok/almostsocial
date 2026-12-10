@@ -4,6 +4,12 @@ The handoff was read in full. The main workflow started with a persisted LinkedI
 
 The project’s development history is tracked on `main`. The MIT license proposal and a tagged release are pending. [GitHub repository](https://github.com/almostalok/almostsocial)
 
+## Landing page and design system
+
+- The home page introduces the editorial workflow and links to the app at `/workspace`. Sample briefs carry through brand setup and open in New content before any generation starts.
+- The reference-informed landing design uses original coastal imagery, a real Studio screenshot, and locally bundled fonts. [Design system](design.md)
+- The production browser suite checks mobile overflow and exercises an example from the landing page through onboarding, then runs the existing LinkedIn workflow.
+
 ## v0.1.4 production verification
 
 - The portable launcher installs a fully seeded demo directory in one operation. The Linux x64 smoke test removed the sample image to force startup to fail, confirmed the partial data was cleaned up, then launched the same ZIP successfully. It also tested the occupied-port fallback, offline browser loading, drafting, export, restart, and restoration from a copy of the complete data directory.
