@@ -146,12 +146,12 @@ function Sources({compact=false}:{compact?:boolean}) {
     {resource.data && !resource.data.items.length && editing === undefined && !compact && <Empty title="No saved sources" detail="Add a public feed or a note you want to reuse."/>}
   </Panel>;
 }
-export function Onboarding() {
+export function Onboarding({continueTo}:{continueTo:string}) {
   const {boot,setProfile,navigate} = useWorkspace();
   const action = useAction();
   async function save(profile:Partial<Profile>) {
     const data = await api<{profile:Profile}>('/brand','PATCH',profile);
-    setProfile(data.profile);navigate('/dashboard');
+    setProfile(data.profile);navigate(continueTo);
   }
   return <main className="onboarding" id="main">
     <div className="onboarding-brand"><img src="/mark.svg" alt=""/>{boot.config.appName}</div>
@@ -213,7 +213,7 @@ export function Settings() {
         <a className="button secondary" href="/api/export" download><Download size={17}/> Export workspace</a>
         <div className="danger-zone"><h3>Delete workspace data</h3><p className="muted">Removes brand data, history, drafts, and saved assets from the active workspace.</p>
           <button className="danger" disabled={action.busy} onClick={()=>{
-            if (window.prompt('Type DELETE to permanently delete workspace data.') === 'DELETE') void action.run(async()=>{await api('/brand','DELETE',{confirm:'DELETE'});window.location.assign('/');});
+            if (window.prompt('Type DELETE to permanently delete workspace data.') === 'DELETE') void action.run(async()=>{await api('/brand','DELETE',{confirm:'DELETE'});window.location.assign('/workspace');});
           }}><Trash2 size={17}/> Delete workspace</button><ErrorNote error={action.error}/></div>
       </Panel></div></div></>;
 }

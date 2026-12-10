@@ -5,6 +5,7 @@ import { ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, Clapperboard, Com
 import { bootstrap, message, type Bootstrap } from './client.js';
 import { ErrorNote, Header, Link, Loading, Workspace } from './ui.js';
 import { Dashboard, CalendarPage, DraftLibrary, RunsPage } from './overview.js';
+import { findStarter } from '../shared/starter.js';
 
 const loadRuns = () => import('./runs.js');
 const loadStudio = () => import('./studio.js');
@@ -121,12 +122,13 @@ export default function App({ initialPath }: { initialPath: string }) {
     };
   },[drawer]);
   if (!boot) return <main className="startup">{error ? <><ErrorNote error={error}/><button className="secondary" onClick={()=>window.location.reload()}>Reload</button></> : <Loading/>}</main>;
-  const welcome = path === '/onboarding' || (path === '/' && !boot.profile.setupComplete);
-  const route = path === '/' ? '/dashboard' : path;
+  const starter = path === '/workspace' || path === '/new' ? findStarter(new URLSearchParams(window.location.search).get('example')) : undefined;
+  const welcome = path === '/onboarding' || (path === '/workspace' && !boot.profile.setupComplete);
+  const route = path === '/workspace' ? starter ? '/new' : '/dashboard' : path;
   let view;
   let label = '';
   if (route === '/dashboard') { view = <Dashboard/>; label = 'Overview'; }
-  else if (route === '/new' || route === '/trends') { view = <Composer key={route} discovery={route === '/trends'}/>; label = route === '/trends' ? 'Discover' : 'New content'; }
+  else if (route === '/new' || route === '/trends') { view = <Composer key={route + (starter?.id ?? '')} discovery={route === '/trends'} starterTopic={starter?.topic}/>; label = route === '/trends' ? 'Discover' : 'New content'; }
   else if (route === '/drafts') { view = <DraftLibrary/>; label = 'Draft library'; }
   else if (route === '/visuals' || route.startsWith('/visuals/')) { view = <Visuals key={route} draftId={route.split('/')[2]}/>; label = 'Visual studio'; }
   else if (route === '/calendar') { view = <CalendarPage/>; label = 'Calendar'; }
@@ -139,7 +141,7 @@ export default function App({ initialPath }: { initialPath: string }) {
 
   return <Workspace.Provider value={{boot,navigate,setUnsaved,setProfile:profile=>setBoot({...boot,profile})}}>
     <a className="skip-link" href="#main">Skip to content</a>
-    {welcome ? <RouteBoundary key="onboarding"><Suspense fallback={<main className="startup" id="main"><Loading/></main>}><Onboarding/></Suspense></RouteBoundary> : <div className="app-layout">
+    {welcome ? <RouteBoundary key="onboarding"><Suspense fallback={<main className="startup" id="main"><Loading/></main>}><Onboarding continueTo={starter ? '/new?example=' + starter.id : '/dashboard'}/></Suspense></RouteBoundary> : <div className="app-layout">
       {drawer && <div className="drawer-shade" onClick={closeDrawer} aria-hidden="true"/>}
       <aside ref={sidebar} id="sidebar" className={'sidebar' + (drawer ? ' drawer-open' : '')} role={drawer ? 'dialog' : undefined}
         aria-modal={drawer || undefined} aria-label={drawer ? 'Workspace navigation' : undefined}>

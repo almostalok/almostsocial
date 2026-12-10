@@ -10,11 +10,12 @@ import type { Source } from './configuration.js';
 
 type Manual = {title:string;url:string;note:string};
 const blankSource = ():Manual => ({title:'',url:'',note:''});
-export function Composer({discovery=false}:{discovery?:boolean}) {
+export function Composer({discovery=false,starterTopic}:{discovery?:boolean;starterTopic?:string}) {
   const {boot,navigate} = useWorkspace();
   const sources = useResource<Collection<Source>>('/sources?limit=30');
   const action = useAction();
-  const [targetMap,setTargets] = useState<Partial<Record<Platform,string>>>(() => Object.fromEntries(boot.profile.platforms.map(platform => [platform,formats[platform][0]])));
+  const [targetMap,setTargets] = useState<Partial<Record<Platform,string>>>(() => starterTopic
+    ? {linkedin:formats.linkedin[0]} : Object.fromEntries(boot.profile.platforms.map(platform => [platform,formats[platform][0]])));
   const [researchMode,setMode] = useState<'manual'|'research'>('research');
   const [sourceIds,setSourceIds] = useState<string[]|undefined>();
   const [manual,setManual] = useState<Manual[]>([]);
@@ -46,7 +47,7 @@ export function Composer({discovery=false}:{discovery?:boolean}) {
       <div className="stack">
         <Panel title={discovery ? 'Research question' : 'Content direction'}>
           <div className="field-stack">
-            <Field label={discovery ? 'Query' : 'Topic or brief'} hint={isResearch ? 'Leave blank to start from your brand interests.' : 'Enter the subject you want to write about.'}><input name="topic" maxLength={500} required={!isResearch} placeholder="e.g. How I keep a source trail for technical content"/></Field>
+            <Field label={discovery ? 'Query' : 'Topic or brief'} hint={isResearch ? 'Leave blank to start from your brand interests.' : 'Enter the subject you want to write about.'}><input name="topic" defaultValue={starterTopic} maxLength={500} required={!isResearch} placeholder="e.g. How I keep a source trail for technical content"/></Field>
             {!discovery && <><Field label="Objective"><input name="objective" maxLength={1000} placeholder="What should the reader take away?"/></Field>
               <div className="grid-2"><Field label="Audience override"><input name="audience" maxLength={1000} placeholder={boot.profile.audience || 'Use brand audience'}/></Field><Field label="Tone override"><input name="tone" maxLength={500} placeholder={boot.profile.tone}/></Field></div>
               <Field label="Context and personal facts" hint="Include only details you are comfortable sending to the configured text provider."><textarea name="context" rows={4} maxLength={12000} placeholder="Product details, real observations, or claims to avoid"/></Field></>}

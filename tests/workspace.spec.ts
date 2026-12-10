@@ -10,6 +10,9 @@ test('production LinkedIn workflow with four platform outputs, visual export and
   const captureDir = process.env.CAPTURE_DIR;
   if (captureDir) await mkdir(captureDir,{recursive:true});
   await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Good ideas deserve a second draft.'})).toBeVisible();
+  await page.getByLabel('Start with an idea').selectOption('workflow');
+  await page.getByRole('button',{name:'Use this example'}).click();
   await expect(page.getByRole('heading',{name:'Set up your workspace'})).toBeVisible();
   await page.getByRole('button',{name:'Test text connection'}).click();
   await expect(page.getByText('Provider connection test',{exact:true})).toBeVisible();
@@ -23,6 +26,8 @@ test('production LinkedIn workflow with four platform outputs, visual export and
   await page.getByRole('button',{name:'Save sample',exact:true}).click();
   await expect(page.getByText(/LinkedIn · I keep a link/)).toBeVisible();
   await page.getByRole('button',{name:'Save and continue'}).click();
+  await expect(page.getByLabel('Topic or brief')).toHaveValue('How I keep a source trail for technical writing');
+  await page.getByRole('link',{name:'Overview',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Workspace overview'})).toBeVisible();
   await page.getByRole('link',{name:'Explore topics'}).click();
   await page.getByLabel('Query').fill('Open source writing');
@@ -148,6 +153,9 @@ test('production LinkedIn workflow with four platform outputs, visual export and
 
 test('narrow layout has usable navigation and no horizontal overflow',async ({page}) => {
   await page.setViewportSize({width:360,height:780});
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Good ideas deserve a second draft.'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.goto('/dashboard');
   await expect(page.getByRole('heading',{name:'Workspace overview'})).toBeVisible();
   await page.getByRole('button',{name:'Open navigation'}).click();

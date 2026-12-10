@@ -115,6 +115,8 @@ try {
       else { offOrigin.push(url.origin); await route.abort(); }
     });
     await page.goto('/');
+    await page.getByRole('heading', { name: 'Good ideas deserve a second draft.' }).waitFor();
+    await page.getByRole('main').getByRole('link', { name: 'Open workspace' }).click();
     await page.getByRole('heading', { name: 'Workspace overview' }).waitFor();
     await page.getByRole('heading', { name: 'Upcoming posts' }).waitFor();
     await page.goto('/visuals/' + linkedin.id);
