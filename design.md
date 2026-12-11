@@ -15,7 +15,9 @@ The reference for the landing page is Agentframe’s editorial hierarchy, narrow
 | Border | Neutral rule `#d9d9d3` | Neutral line `#353a35` |
 | Primary action | Cobalt `#2447d2` with white text | Lime `#dbf478` with dark text `#1c2608` |
 
-Use one primary accent per surface. Reserve workspace success, warning, and error colors for actual states. Pair status color with words such as **Review**, **Approved**, and **Manually posted**. Use the same AlmostSocial mark across both surfaces.
+Use one primary accent per surface. Reserve workspace success, warning, and error colors for actual states. Pair status color with words such as **Review**, **Approved**, and **Manually posted**.
+
+Use the split **A** mark on the cobalt tile for the landing page, workspace, and browser icon. Keep the diagonal gap and the warm paper fill intact at small sizes. [Vector mark](public/mark.svg)
 
 ## Type and spacing
 
