@@ -1,6 +1,6 @@
 # AlmostSocial v0.1 build status
 
-The handoff was read in full. The main workflow started with a persisted LinkedIn draft and was extended to the other P0 screens and contracts. Next.js, React, strict TypeScript, npm, and Node’s SQLite library now run the local application.
+AlmostSocial runs locally on Next.js, React, TypeScript, and Node’s SQLite library. It supports source-backed drafting, review, visual briefs, planning, and manual publication for four platforms.
 
 The project’s development history is tracked on `main`. The MIT license proposal and a tagged release are pending. [GitHub repository](https://github.com/almostalok/almostsocial)
 
@@ -9,6 +9,8 @@ The project’s development history is tracked on `main`. The MIT license propos
 - The home page introduces the editorial workflow and links to the app at `/workspace`. Sample briefs carry through brand setup and open in New content before any generation starts.
 - The reference-informed landing design uses original coastal imagery, a real Studio screenshot, and locally bundled fonts. [Design system](design.md)
 - The production browser suite checks mobile overflow and exercises an example from the landing page through onboarding, then runs the existing LinkedIn workflow.
+- The published landing-page commit `ff59244` passed all 13 CI jobs. The run includes six portable archives and their SHA-256 checksums. [Passing run and artifacts](https://github.com/almostalok/almostsocial/actions/runs/48599898445)
+- The current cobalt split-A SVG was checked at 16 px and verified in Chromium on the landing page, onboarding screen, sidebar, and browser tab. The documentation screenshots and landing page’s Studio preview reflect the current mark. [Screenshots](docs/screenshots)
 
 ## v0.1.4 production verification
 
@@ -21,7 +23,7 @@ The project’s development history is tracked on `main`. The MIT license propos
 
 - The portable ZIP is the default quick start. It includes Node.js, SQLite, the Next.js production build, Sharp, agent instructions and a launcher. It starts in demo mode without account or provider configuration. The launcher uses port 3000 when free and chooses another loopback port if needed. An explicit `PORT` setting is honored.
 - The Linux x64 ZIP shrank from 159 MiB to 113 MiB after dropping build and test dependencies. Its smoke test used an empty `PATH`, no provider settings, and an occupied port 3000. It loaded all four sample drafts and an image, generated and exported a LinkedIn draft, and verified persistence after restart on a fixed port. Browser requests stayed on loopback.
-- Built all six Windows, macOS, and glibc-based Linux archives for x64 and ARM64. ZIP integrity, SHA-256 checksums, launcher files, and Node.js and Sharp binary architectures passed verification for every archive. Native Windows, macOS, and Linux ARM64 launches require testing on those platforms.
+- Built all six Windows, macOS, and glibc-based Linux archives for x64 and ARM64. ZIP integrity, SHA-256 checksums, launcher files, and Node.js and Sharp binary architectures passed verification for every archive. Native verification for all six targets was added in v0.1.4.
 - Lint, type checking, 14 unit and API tests, the Next.js production build, and both production browser scenarios passed.
 
 ## v0.1.2 Next.js setup
@@ -30,7 +32,7 @@ The project’s development history is tracked on `main`. The MIT license propos
 - `AGENTS.md` documents a shared setup flow for Codex, Claude Code and Antigravity. `CLAUDE.md` imports it. A fresh launch uses the built-in demo provider with no `.env` file or account. Live providers remain optional.
 - Verified the setup command with no `.env` file, `/api/health`, Next.js onboarding, and a completed demo connection job. Lint, strict type checking, 14 unit and API tests, the production build, and both Playwright scenarios passed. The browser suite now covers Back and Forward between Calendar and a saved draft.
 - The new development server opened a copy of an earlier SQLite workspace, returned its saved drafts, and exited cleanly after `SIGTERM`. The production dependency audit reported zero vulnerabilities.
-- The v0.1.2 Linux x64 portable ZIP passed checksum verification and its smoke test with an empty `PATH`. The test loaded all four examples and an image, generated and exported a new draft, and found the saved draft after restart. The other platform archives require fresh builds and native launch testing.
+- The v0.1.2 Linux x64 portable ZIP passed checksum verification and its smoke test with an empty `PATH`. The test loaded all four examples and an image, generated and exported a new draft, and found the saved draft after restart.
 - The default listener is local. The Docker Compose configuration passed validation. A container build passed dependency installation with the Cloud CA mounted as a build secret and then ran out of space in the Cloud Docker daemon.
 
 ## v0.1.1 usability and performance
@@ -39,7 +41,7 @@ The project’s development history is tracked on `main`. The MIT license propos
 - Navigation asks before discarding unsaved text. Restoring an earlier revision and attaching evidence wait until local edits are saved. The editor omits downloads of stale saved content while the current text has edits.
 - Cold overview JavaScript measured 484,063 bytes before and 256,025 bytes after in Chromium. Editor, run, and configuration screens load on demand. Built assets with content hashes use immutable caching. The draft response supplies its variant links directly and avoids a second full run request.
 - Lint, type checking, 14 unit and API tests, two browser scenarios, and the production build passed. The browser suite includes narrow-screen editing, keyboard navigation, the unsaved-edits prompt, clipboard feedback, and exports. Axe reported no violations in the seven desktop and mobile views tested.
-- The portable ZIPs omit browser-only packages already compiled into the assets and retain their notices. The Linux x64 ZIP shrank from 68,916,136 to 59,993,812 bytes. The v0.1.1 portable smoke test passed on Linux x64 with an empty PATH, including generation, image loading, export, and restart persistence. All six ZIPs passed archive verification. The other operating system and architecture combinations still need native launch tests.
+- The portable ZIPs omit browser-only packages already compiled into the assets and retain their notices. The Linux x64 ZIP shrank from 68,916,136 to 59,993,812 bytes. The v0.1.1 portable smoke test passed on Linux x64 with an empty PATH, including generation, image loading, export, and restart persistence. All six ZIPs passed archive verification for this build.
 
 ## Implemented
 
@@ -53,7 +55,7 @@ The project’s development history is tracked on `main`. The MIT license propos
 | Planning and history | Draft filtering, revision comparison/restoration, planned-date agenda with timezone, durable job timeline and usage, lease recovery, retry, and cancellation. |
 | Local operation | SQLite migrations and WebP files, ZIP export, deletion, loopback Compose, local scripts, tests, CI, and launch docs. |
 
-## Verification record
+## Earlier verification record
 
 - A clean source archive installed with `npm ci` and built with `npm run build` using Node 24.22.3 and npm 11.19.1.
 - `npm run lint`, `npm run typecheck` and `npm test` passed. The 14 unit and API tests cover feed handling, SSRF rejection, evidence integrity, the provider contract, timeout/rate limit handling, SQLite recovery, exact-revision approval, deletion, UTC planning and the additional platform formats.
@@ -61,7 +63,7 @@ The project’s development history is tracked on `main`. The MIT license propos
 - `npm audit --omit=dev --audit-level=moderate` reported zero vulnerabilities at check time. npm reports a legacy `core-js` warning through `twitter-text` and install-script notices for `core-js` and `esbuild`. Clean install, build, and tests succeeded.
 - `docker compose config --quiet` passed. A Compose image built with the Cloud CA mounted only as a BuildKit secret. Demo smoke runs saved, edited, approved and exported LinkedIn drafts using the default loopback mapping and an alternate loopback verification port. `docker compose down` followed by `up --no-build -d --wait` retained the approved draft and profile in the original named volume.
 - The application fetched a real public feed at `https://blog.cloudflare.com/rss/` through a trusted CONNECT proxy. A demo-text run stored 12 dated RSS records and one supplied note, selected a topic, and exported an approved LinkedIn draft. Direct outbound sockets in this Cloud environment are restricted, so the temporary environment uses `RSS_PROXY_URL`.
-- The [22-second demo recording](docs/day-07-demo.mp4), [screenshots](docs/screenshots), and [sample text export](docs/demo-linkedin.txt) came from a real browser run of the built app using the labeled deterministic text adapter.
+- The original recording and sample export came from a browser run with the labeled deterministic text adapter. [22-second demo recording](docs/day-07-demo.mp4) · [Sample text export](docs/demo-linkedin.txt)
 
 ## Provider verification
 
@@ -72,8 +74,7 @@ The project’s development history is tracked on `main`. The MIT license propos
 
 - Built standalone ZIPs for Windows, macOS, and glibc-based Linux on x64 and ARM64. Each includes a verified Node.js 24.22.3 binary, platform-matched Sharp libraries, the built app, and a launcher. Running the ZIP requires no separate Docker or Node.js installation.
 - The launcher serves the app and runs the job queue in one process bound to `127.0.0.1`. The first demo launch creates examples for four platforms with evidence, reviews, visual concepts, an attached sample image, and an approved LinkedIn revision with a planned date.
-- `CHROMIUM_PATH=/usr/bin/chromium node tests/portable-smoke.mjs /workspace/AlmostSocial-Portable/AlmostSocial-0.1.0-linux-x64.zip` passed against the packaged ZIP with an empty PATH for the launcher. It verified all four drafts, the sample image and reviewed revision, a new generation and export, and persistence after restart. Page loading stayed on the local origin.
-- Archive integrity, checksums, launch files, and native binary architectures were checked across all six ZIPs. Linux x64 was exercised end to end. Native Windows, macOS, and Linux ARM64 launch tests remain unverified.
+- Use the portable smoke script to exercise first-run recovery, draft generation, export, restart, and backup restore. Add the browser option to verify the UI and local network requests. Native CI checks cover all six portable targets. [Verification commands](CONTRIBUTING.md#portable-packages)
 
 ## Fixes and environment limits
 

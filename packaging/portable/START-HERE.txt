@@ -8,10 +8,11 @@ On macOS, open Start-AlmostSocial.command or run
 ./Start-AlmostSocial.command in Terminal from the extracted folder.
 On Linux, run ./Start-AlmostSocial.sh from the extracted folder.
 
-Your browser opens the workspace on this computer. If it does not open,
+Your browser opens the landing page on this computer. If it does not open,
 paste the address printed by the launcher into your browser. Choose
-Open workspace to enter the app. Keep the launcher window open while
-you use the app. Press Ctrl+C there to stop.
+Open workspace to enter the app, or use an example to open a prefilled
+brief. Keep the launcher window open while you use the app. Press Ctrl+C
+there to stop.
 
 No Docker, Node.js, npm, ChatGPT account or API key is required.
 The included demo runs offline and opens with example drafts for
@@ -23,8 +24,9 @@ access. Live generation, search and image generation are optional.
 
 Your work is in the data folder next to the launcher. Stop the app
 before moving or copying that folder. Keep a backup when upgrading.
-To restore, close AlmostSocial and copy your backup's data folder
-beside the launcher. An existing data folder is opened as-is.
+To restore, close AlmostSocial, save any current data folder separately,
+then copy your backup's data folder beside the launcher. An existing data
+folder is opened as-is.
 
 The launcher uses port 3000 when available and picks a free local port
 otherwise. To use a fixed port, copy .env.example to .env and set PORT.

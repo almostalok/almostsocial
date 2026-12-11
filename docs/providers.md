@@ -1,6 +1,6 @@
 # Provider setup
 
-The app starts with demo fixtures. To use a live provider, set environment variables in `.env` or through your service manager and restart the app. API keys stay on the server. Configure provider accounts and API access separately from any ChatGPT subscription.
+The app starts with demo fixtures. Selecting a sample on the landing page fills in a brief without contacting a provider. Submitting a run, testing a connection, and requesting a review or image can contact configured providers. To use a live provider, set environment variables in `.env` or through your service manager, restart the app, then check provider readiness in **Settings**. API keys stay on the server. Configure provider accounts and API access separately from any ChatGPT subscription.
 
 ## Text generation
 

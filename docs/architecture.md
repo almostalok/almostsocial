@@ -2,6 +2,8 @@
 
 Node.js 24, Next.js App Router, React, strict TypeScript, Zod, SQLite and Sharp power the workspace. One Node process serves Next.js pages, mounts the existing Express API at `/api`, and runs the persisted queue. npm versions are pinned in the lockfile.
 
+The landing page is served at `/`, with the application entry at `/workspace`. A sample selection passes a predefined identifier into the app and prefills a brief after onboarding if setup is needed. The landing assets and shared SVG mark are served locally. [Routes and visual conventions](../design.md)
+
 ```mermaid
 flowchart LR
   Browser --> Pages[Next.js pages]

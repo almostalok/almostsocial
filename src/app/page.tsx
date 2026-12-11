@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export const viewport: Viewport = { themeColor: '#f7f6f2' };
 
 const repository = 'https://github.com/almostalok/almostsocial';
-const downloads = `${repository}/actions/runs/48125274808#artifacts`;
+const downloads = `${repository}/actions/runs/48599898445#artifacts`;
 
 const workflow = [
   { icon: LibraryBig, title: 'Find your angle', detail: 'Collect links, notes, and RSS evidence. Compare ideas before deciding what to write.' },

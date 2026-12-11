@@ -1,16 +1,35 @@
-# AlmostSocial
+# <img src="public/mark.svg" width="36" height="36" alt=""> AlmostSocial
 
 AlmostSocial is a local editorial workspace for technical creators. Gather evidence, choose an angle, draft and review content for LinkedIn, X, Instagram, or YouTube, then export it for manual publication. Drafts, assets, and revision history are stored on your machine.
 
-The landing page is at `/`. Choose **Open workspace** to enter the app or use a sample brief to start a draft. The visual system and component guidance live in [design.md](design.md).
+**Current version** v0.1.4. The latest published portable build is `ff59244`. It passed all 13 CI jobs and produced six packages for Windows, macOS, and Linux. [Verified build](https://github.com/almostalok/almostsocial/actions/runs/48599898445) · [Portable downloads](https://github.com/almostalok/almostsocial/actions/runs/48599898445#artifacts)
+
+## Preview
+
+Open the landing page, review an approved LinkedIn draft, and see its visual brief and planned date. The walkthrough uses the built-in demo workspace and shows the current split-A branding. [Watch or download the walkthrough](docs/demo-preview.mp4)
+
+![AlmostSocial landing page with its cobalt split-A mark, coastal artwork, and sample brief picker](docs/screenshots/landing.webp)
+
+<details>
+<summary>View the workspace and Content Studio</summary>
+
+![AlmostSocial workspace overview showing drafts, upcoming posts, and run activity](docs/screenshots/overview.png)
+
+![AlmostSocial Content Studio showing a LinkedIn draft with its advisory review and evidence](docs/screenshots/studio.png)
+
+</details>
+
+Choose **Open workspace** on the landing page to enter `/workspace`. To start with a sample, choose an idea and select **Use this example**. The sample carries through brand setup and opens as an editable brief in **New content**. Generation begins when you submit the run.
 
 ## Quick start
 
 ### Portable app
 
-Extract the full ZIP for your operating system and processor to a writable folder. Run **Start-AlmostSocial.cmd** on Windows, **Start-AlmostSocial.command** on macOS, or **./Start-AlmostSocial.sh** on Linux. AlmostSocial opens in your default browser. If you prefer to open it yourself, use the local address shown in the launcher window.
+1. Sign in to GitHub, open **Artifacts** in the verified build, and choose the archive for your operating system and processor. Each artifact contains the portable ZIP and its SHA-256 checksum. Windows, macOS, and glibc-based Linux have x64 and ARM64 builds. [Portable downloads](https://github.com/almostalok/almostsocial/actions/runs/48599898445#artifacts)
+2. Extract the portable ZIP to a writable folder. Run **Start-AlmostSocial.cmd** on Windows, **Start-AlmostSocial.command** on macOS, or **./Start-AlmostSocial.sh** on Linux.
+3. Choose **Open workspace** in your browser. If the browser stays closed, use the address printed in the launcher window. Stop the app with Ctrl+C.
 
-The ZIP includes Node.js, SQLite, and the application libraries. The demo works offline without Docker, npm, separately installed runtimes, accounts, or API keys. It opens with four sample drafts and saves your work in `data/` next to the launcher. Stop the app with Ctrl+C. See `START-HERE.txt` in the ZIP for blank workspaces and optional live generation. [Build a portable ZIP](CONTRIBUTING.md)
+The ZIP includes Node.js, SQLite, and the application libraries. The demo works offline without Docker, npm, separately installed runtimes, accounts, or API keys. It opens with four sample drafts and saves your work in `data/` next to the launcher. Build from your checkout to package the current source and branding. [Packaging instructions](CONTRIBUTING.md#portable-packages)
 
 ### Develop from source
 
@@ -22,7 +41,7 @@ Use Node.js 24 and npm. Claude Code, Codex, or Antigravity can also open the che
 npm run setup
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and set up your brand. Demo mode is built in and starts without an `.env` file. Stop the app with Ctrl+C and use `npm run dev` next time. For a production build, run `npm run build` followed by `npm start`.
+Choose **Open workspace** and set up your brand. Demo mode starts without an `.env` file. Stop the app with Ctrl+C and use `npm run dev` next time. For a production build, run `npm run build` followed by `npm start`. [Open locally](http://localhost:3000)
 
 The database and images are saved in `data/`. A checkout with existing data continues using that directory. Set `PORT` in `.env` to choose a different local port.
 
@@ -36,8 +55,6 @@ Copy `.env.example` to `.env`, set `TEXT_PROVIDER=openai-compatible`, and choose
 
 ### First draft
 
-![AlmostSocial overview showing drafts, upcoming posts and run activity in demo mode](docs/screenshots/overview.png)
-
 1. Enter a brand name, audience, tone and timezone. Optionally add an owned writing sample. Test the text connection explicitly if desired.
 2. Open **New content** or **Discover**. Enter a topic, choose formats, and add an evidence note or select saved feeds. Turn on optional providers only when you want those requests.
 3. Open evidence records and compare candidates. Select an angle, then follow the timeline until your draft is saved.
@@ -46,6 +63,8 @@ Copy `.env.example` to `.env`, set `TEXT_PROVIDER=openai-compatible`, and choose
 6. Save a planned date for the Calendar. After you publish the content yourself, use **Mark as posted** to log the publication.
 
 ## Verification and scope
+
+The published build covers both browser scenarios and native smoke tests for all six portable targets. The current mark was verified locally on the landing page, onboarding screen, workspace sidebar, and favicon. [Verification record](BUILD_STATUS.md)
 
 | Feature | Verification |
 | --- | --- |
@@ -62,6 +81,7 @@ See [BUILD_STATUS.md](BUILD_STATUS.md) for exact commands and provider results. 
 ## Operations
 
 - [Provider configuration and request accounting](docs/providers.md)
+- [Design system and brand assets](design.md)
 - [Architecture, API and local storage](docs/architecture.md)
 - [Security and data handling](SECURITY.md)
 - [Release notes and Day 07 walkthrough](docs/release.md)

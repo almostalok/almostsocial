@@ -4,6 +4,12 @@ First-run brand setup, source-backed topic discovery, editable and approved revi
 
 The portable packages bundle the application and runtime for x64 and ARM64 on Windows, macOS, and glibc-based Linux. The launcher serves the app on loopback. Its first-run demo stores four example drafts, an evidence source, a sample image, and an upcoming calendar entry on the operator's computer.
 
+## Landing page and identity
+
+The landing page at `/` introduces the editorial workflow. **Open workspace** enters `/workspace`. Choosing a sample brief keeps the selected idea through first-run setup and opens it for editing. The cobalt split-A SVG appears on the landing page, in the workspace, and in the browser tab. [Design system](../design.md)
+
+All 13 jobs passed for the published landing-page build at `ff59244`. That run contains six portable artifacts and their checksums. The current brand mark and screenshots are available in the source checkout. [Verified build and downloads](https://github.com/almostalok/almostsocial/actions/runs/48599898445#artifacts)
+
 ## v0.1.4
 
 First-run demo data is installed only after all sample drafts and assets are ready. An interrupted demo setup can be retried without changing an existing workspace. An older app refuses a database with migrations it cannot read. GitHub Actions packages and tests the portable app on the supported targets, and the Docker check saves and approves a draft before recreating the container and verifying its export.
@@ -24,13 +30,13 @@ To upgrade a portable workspace, stop the older app, extract the new ZIP to a se
 
 ## Day 07 walkthrough
 
-1. Set up a brand with a public or owned writing sample.
+1. Choose **Open workspace** and set up a brand with a public or owned writing sample. Choose **Use this example** on the landing page to carry a sample brief into setup.
 2. Use Discover to gather evidence, check freshness, and choose an angle. Compare the LinkedIn hooks.
 3. Edit and approve the LinkedIn revision. Show the advisory review and source links, then export the text.
 4. Open Visual Studio, switch concepts, and download the image brief or show an owned image. A paid image request requires owner approval and verified credentials.
 5. Show the X, Instagram and YouTube versions and set a planned date. Publication takes place manually on the chosen platform.
 
-The [original Day 07 recording](day-07-demo.mp4) shows v0.1.0. The [screenshots](screenshots) show the updated workspace. Both use the fixture text provider. See the [demo draft](demo-linkedin.txt) and [verification record](../BUILD_STATUS.md).
+The original recording shows v0.1.0. The current screenshots show the landing page and workspace with the split-A mark. Both use the fixture text provider. [Original recording](day-07-demo.mp4) · [Current screenshots](screenshots) · [Sample export](demo-linkedin.txt) · [Verification record](../BUILD_STATUS.md)
 
 ## Owner review
 
